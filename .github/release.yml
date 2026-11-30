@@ -1,0 +1,40 @@
+# Konfigurasi catatan rilis otomatis GitHub
+#
+# Workflow android-release.yml memakai `gh release create --generate-notes`,
+# sehingga isi catatan rilis diambil dari judul pull request kontributor sejak
+# rilis sebelumnya. Atur label di bawah agar changelog rapi. Label yang tidak
+# cocok akan masuk ke kategori "Lainnya".
+changelog:
+  # Jangan tampilkan PR/commit tertentu di changelog.
+  exclude:
+    labels:
+      - ignore-for-release
+      - dependencies
+    authors:
+      - dependabot
+      - renovate
+      - github-actions
+
+  categories:
+    - title: Fitur Baru
+      labels:
+        - feature
+        - enhancement
+        - fitur
+    - title: Perbaikan
+      labels:
+        - bug
+        - fix
+        - bugfix
+    - title: Antarmuka
+      labels:
+        - ui
+        - ux
+        - design
+    - title: Dokumentasi
+      labels:
+        - documentation
+        - docs
+    - title: Lainnya
+      labels:
+        - '*'

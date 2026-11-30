@@ -1,0 +1,217 @@
+# Rilis Android OsuLink
+#
+# Alur ini disamakan dengan rilis desktop: buat tag `vX.Y.Z`, jalankan build
+# release bertanda tangan, lalu terbitkan GitHub Release berisi APK. Catatan
+# rilis dibuat otomatis dari pull request / kontributor (lihat .github/release.yml).
+#
+# Secret yang dibutuhkan (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64  -> isi file keystore yang di-base64 satu baris
+#   SIGN_ALIAS               -> alias key di keystore
+#   SIGN_KEY_PASS            -> password key
+#   SIGN_STORE_PASS          -> password keystore
+#
+# Panduan lengkap ada di docs/ANDROID_RELEASE_CI.md.
+name: Android Release
+
+on:
+  push:
+    # Rilis hanya dari tag versi, mis. v0.2.0. Ini menyamakan alur dengan
+    # rilis desktop yang juga memakai tag versi.
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi rilis tanpa awalan v (contoh: 0.2.0)'
+        required: true
+        type: string
+      version_code:
+        description: 'Version code (kosongkan untuk dihitung otomatis dari versi)'
+        required: false
+        type: string
+      prerelease:
+        description: 'Terbitkan sebagai pre-release'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  # Diperlukan untuk membuat GitHub Release dan tag pada workflow_dispatch.
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout (riwayat penuh untuk catatan rilis)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Menentukan nama versi dan version code.
+      # Tag `v1.2.3` -> VERSION_NAME=1.2.3, VERSION_CODE=10203.
+      # Version code dibuat deterministik (bukan nomor run) supaya urutan
+      # pembaruan di Play Store / sideload tetap benar.
+      - name: Resolve version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            RAW="${INPUT_VERSION#v}"
+          else
+            RAW="${REF_NAME#v}"
+          fi
+
+          if ! [[ "$RAW" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
+            echo "::error::Versi '$RAW' tidak valid. Gunakan format X.Y atau X.Y.Z."
+            exit 1
+          fi
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[4]:-0}"
+
+          VERSION_NAME="$MAJOR.$MINOR.$PATCH"
+          if [ -n "${INPUT_VERSION_CODE:-}" ]; then
+            VERSION_CODE="$INPUT_VERSION_CODE"
+          else
+            VERSION_CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+          fi
+
+          if ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || [ "$VERSION_CODE" -le 0 ]; then
+            echo "::error::Version code '$VERSION_CODE' tidak valid."
+            exit 1
+          fi
+
+          {
+            echo "VERSION_NAME=$VERSION_NAME"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "RELEASE_TAG=v$VERSION_NAME"
+          } >> "$GITHUB_ENV"
+
+          echo "Versi: $VERSION_NAME ($VERSION_CODE)"
+
+      # Keystore disimpan sebagai secret base64 agar tidak pernah masuk repo.
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGN_ALIAS: ${{ secrets.SIGN_ALIAS }}
+          SIGN_KEY_PASS: ${{ secrets.SIGN_KEY_PASS }}
+          SIGN_STORE_PASS: ${{ secrets.SIGN_STORE_PASS }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 belum diisi."
+            exit 1
+          fi
+          if [ -z "${SIGN_ALIAS:-}" ] || [ -z "${SIGN_KEY_PASS:-}" ] || [ -z "${SIGN_STORE_PASS:-}" ]; then
+            echo "::error::Secret SIGN_ALIAS / SIGN_KEY_PASS / SIGN_STORE_PASS belum lengkap."
+            exit 1
+          fi
+
+          KEYSTORE_PATH="$RUNNER_TEMP/osulink-release.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+
+          {
+            echo "SIGN_KEY=$KEYSTORE_PATH"
+            echo "SIGN_ALIAS=$SIGN_ALIAS"
+            echo "SIGN_KEY_PASS=$SIGN_KEY_PASS"
+            echo "SIGN_STORE_PASS=$SIGN_STORE_PASS"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleRelease --stacktrace \
+            -PAPP_VERSION_NAME="$VERSION_NAME" \
+            -PAPP_VERSION_CODE="$VERSION_CODE"
+
+      - name: Verify signature and prepare artifact
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::APK release tidak ditemukan: $APK"
+            exit 1
+          fi
+
+          # Pastikan APK benar-benar bertanda tangan, bukan unsigned.
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner tidak ditemukan di Android SDK."
+            exit 1
+          fi
+          "$APKSIGNER" verify --print-certs "$APK"
+
+          mkdir -p release
+          OUT="release/OsuLink-${VERSION_NAME}-${VERSION_CODE}.apk"
+          cp "$APK" "$OUT"
+          (cd release && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
+
+          {
+            echo "APK_PATH=$OUT"
+            echo "APK_SHA_PATH=$OUT.sha256"
+          } >> "$GITHUB_ENV"
+
+      # Catatan rilis otomatis: GitHub menyusunnya dari PR yang masuk sejak
+      # rilis terakhir. Kategori & pengecualian diatur di .github/release.yml.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE_INPUT: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          TAG="$RELEASE_TAG"
+          TITLE="OsuLink Android $VERSION_NAME"
+
+          PRERELEASE_FLAG=""
+          if [ "${PRERELEASE_INPUT:-false}" = "true" ] || [[ "$TAG" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Menjalankan ulang workflow untuk tag yang sama: perbarui asetnya,
+            # catatan rilis yang sudah ada tidak ditimpa.
+            gh release upload "$TAG" "$APK_PATH" "$APK_SHA_PATH" --clobber
+          else
+            TARGET_ARGS=()
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              TARGET_ARGS=(--target "$GITHUB_SHA")
+            fi
+            gh release create "$TAG" "$APK_PATH" "$APK_SHA_PATH" \
+              --title "$TITLE" \
+              --generate-notes \
+              "${TARGET_ARGS[@]}" \
+              $PRERELEASE_FLAG
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "### OsuLink Android ${VERSION_NAME}"
+            echo ""
+            echo "- Tag: \`${RELEASE_TAG}\`"
+            echo "- Version code: \`${VERSION_CODE}\`"
+            echo "- APK: \`${APK_PATH}\`"
+            echo "- SHA-256: \`$(cut -d' ' -f1 "$APK_SHA_PATH")\`"
+          } >> "$GITHUB_STEP_SUMMARY"

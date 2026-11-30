@@ -1,0 +1,251 @@
+/*
+ * MIT License
+ * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+ */
+
+package net.aokaze.osulink.core.navigation
+
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import kotlinx.coroutines.delay
+import net.aokaze.UpdateFeatures.UpdateCheckViewModel
+import net.aokaze.UpdateFeatures.UpdatePopup
+import net.aokaze.osulink.feature.auth.AuthStatus
+import net.aokaze.osulink.feature.auth.AuthViewModel
+import net.aokaze.osulink.feature.auth.ui.LoginScreen
+import net.aokaze.osulink.feature.beatmap.ui.BeatmapDetailScreen
+import net.aokaze.osulink.feature.home.ui.MainShell
+import net.aokaze.osulink.feature.pairing.ui.PairingScreen
+import net.aokaze.osulink.feature.profile.ui.ProfileScreen
+import net.aokaze.osulink.feature.savedmaps.ui.SavedMapsScreen
+import net.aokaze.osulink.feature.settings.ui.ContributorsScreen
+import net.aokaze.osulink.feature.settings.ui.DataSourcesScreen
+import net.aokaze.osulink.feature.settings.ui.LanguagePickerScreen
+import net.aokaze.osulink.feature.settings.ui.LicensesScreen
+import net.aokaze.osulink.feature.settings.ui.bancho.BanchoStatusScreen
+import net.aokaze.osulink.rememberClickGuard
+import net.aokaze.osulink.ui.components.BridgeStatusPill
+import net.aokaze.osulink.ui.components.OsuSpinner
+
+@Composable
+fun OsuLinkNavHost(
+    viewModel: AuthViewModel = viewModel(),
+    updateViewModel: UpdateCheckViewModel = viewModel(),
+    initialPage: Int = 0,
+    requestedPage: Int? = null,
+    openBeatmapsetId: Int? = null,
+    onPageHandled: () -> Unit = {},
+    onBeatmapHandled: () -> Unit = {},
+) {
+    val navController = rememberNavController()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val updateInfo by updateViewModel.updateInfo.collectAsStateWithLifecycle()
+    val guard = rememberClickGuard()
+
+    LaunchedEffect(Unit) {
+        updateViewModel.checkForUpdate()
+        viewModel.checkAuthStatus()
+        delay(10_000)
+        viewModel.setTimeoutError()
+    }
+
+    LaunchedEffect(state.status) {
+        val current = navController.currentDestination?.route
+        val navigateTo: String? = when (state.status) {
+            AuthStatus.AUTHENTICATED -> AppRoutes.HOME
+            AuthStatus.UNAUTHENTICATED -> AppRoutes.LOGIN
+            AuthStatus.ERROR -> if (state.user != null) AppRoutes.HOME else AppRoutes.LOGIN
+            else -> null
+        }
+
+        if (navigateTo != null && current != navigateTo) {
+            navController.navigate(navigateTo) {
+                popUpTo(navController.graph.id) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+
+    }
+
+    LaunchedEffect(requestedPage, state.status) {
+        if (requestedPage == null) return@LaunchedEffect
+        if (state.status != AuthStatus.AUTHENTICATED) return@LaunchedEffect
+        if (navController.currentDestination?.route != AppRoutes.HOME) {
+            navController.navigate(AppRoutes.HOME) {
+                popUpTo(AppRoutes.HOME)
+                launchSingleTop = true
+            }
+        }
+    }
+
+    LaunchedEffect(openBeatmapsetId, state.status) {
+        val beatmapsetId = openBeatmapsetId ?: return@LaunchedEffect
+        if (state.status != AuthStatus.AUTHENTICATED) return@LaunchedEffect
+        navController.navigate(AppRoutes.beatmapDetail(beatmapsetId)) { launchSingleTop = true }
+        onBeatmapHandled()
+    }
+
+    Box {
+    NavHost(
+        navController = navController,
+
+        startDestination = AppRoutes.SPLASH,
+        enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(200)) },
+        exitTransition = { slideOutHorizontally(targetOffsetX = { -it / 3 }) + fadeOut(tween(200)) },
+        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it / 3 }) + fadeIn(tween(200)) },
+        popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(200)) },
+    ){
+        composable(AppRoutes.SPLASH) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center,
+            ) {
+                OsuSpinner(size = 40.dp)
+            }
+        }
+        composable(AppRoutes.LOGIN) { LoginScreen(viewModel) }
+        composable(AppRoutes.HOME) {
+            MainShell(
+                initialPage = initialPage,
+                requestedPage = requestedPage,
+                onRequestedPageHandled = onPageHandled,
+                viewModel = viewModel,
+                onOpenProfile = { userId ->
+                    if (guard()) navController.navigate(AppRoutes.profile(userId))
+                },
+                onOpenBeatmapDetail = { beatmapsetId ->
+                    if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                },
+                onOpenLicenses = {
+                    if (guard()) navController.navigate(AppRoutes.LICENSES)
+                },
+                onOpenContributors = {
+                    if (guard()) navController.navigate(AppRoutes.CONTRIBUTORS)
+                },
+                onOpenDataSources = {
+                    if (guard()) navController.navigate(AppRoutes.DATA_SOURCES)
+                },
+                onOpenBanchoStatus = {
+                    if (guard()) navController.navigate(AppRoutes.BANCHO_STATUS)
+                },
+                onOpenSavedMaps = {
+                    if (guard()) navController.navigate(AppRoutes.SAVED_MAPS)
+                },
+                onOpenLanguagePicker = {
+                    if (guard()) navController.navigate(AppRoutes.LANGUAGE_PICKER)
+                },
+                onOpenPairing = {
+                    if (guard()) navController.navigate(AppRoutes.PAIRING)
+                },
+            )
+        }
+        composable(AppRoutes.PAIRING) {
+            PairingScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(AppRoutes.LANGUAGE_PICKER) {
+            LanguagePickerScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(AppRoutes.SAVED_MAPS) {
+            SavedMapsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenBeatmapDetail = { beatmapsetId ->
+                    if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                },
+            )
+        }
+        composable(AppRoutes.LICENSES) {
+            LicensesScreen(onBack = { navController.popBackStack() })
+        }
+        composable(AppRoutes.CONTRIBUTORS) {
+            ContributorsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(AppRoutes.DATA_SOURCES) {
+            DataSourcesScreen(onBack = { navController.popBackStack() })
+        }
+        composable(AppRoutes.BANCHO_STATUS) {
+            BanchoStatusScreen(onBack = { navController.popBackStack() })
+        }
+        composable(
+            route = AppRoutes.profilePattern(),
+            arguments = listOf(navArgument(AppRoutes.PROFILE_ARG) { type = NavType.IntType }),
+        ) { entry ->
+            val userId = entry.arguments?.getInt(AppRoutes.PROFILE_ARG) ?: return@composable
+            ProfileScreen(
+                userId = userId,
+                onBack = { navController.popBackStack() },
+                onOpenBeatmapDetail = { beatmapsetId ->
+                    if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.beatmapPattern(),
+            arguments = listOf(navArgument(AppRoutes.BEATMAP_ARG) { type = NavType.IntType }),
+        ) { entry ->
+            val beatmapsetId = entry.arguments?.getInt(AppRoutes.BEATMAP_ARG) ?: return@composable
+            BeatmapDetailScreen(
+                beatmapsetId = beatmapsetId,
+                currentUserId = state.user?.id,
+                onBack = { navController.popBackStack() },
+                onOpenProfile = { userId ->
+                    if (guard()) navController.navigate(AppRoutes.profile(userId))
+                },
+                onOpenPairing = {
+                    if (guard()) navController.navigate(AppRoutes.PAIRING)
+                },
+            )
+        }
+    }
+
+    updateInfo?.let { info ->
+        UpdatePopup(
+            versionName = info.remoteVerName,
+            onUpdate = { updateViewModel.openUpdatePage() },
+            onDismiss = { updateViewModel.dismiss() },
+        )
+    }
+
+        if (state.status == AuthStatus.AUTHENTICATED) {
+            BridgeStatusPill(
+                onClick = {
+                    if (navController.currentDestination?.route != AppRoutes.PAIRING) {
+                        navController.navigate(AppRoutes.PAIRING) { launchSingleTop = true }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 2.dp),
+            )
+        }
+
+    }
+}

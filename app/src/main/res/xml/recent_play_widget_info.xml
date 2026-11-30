@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MIT License
+  Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+     android:minWidth="250dp"
+     android:minHeight="60dp"
+     android:resizeMode="horizontal|vertical"
+     android:minResizeWidth="250dp"
+     android:minResizeHeight="60dp"
+     android:maxResizeWidth="500dp"
+     android:maxResizeHeight="120dp"
+     android:updatePeriodMillis="0"
+     android:widgetCategory="home_screen"
+     android:description="@string/widget_recent_desc"
+     android:configure="net.aokaze.osulink.WidgetSettingsActivity"
+     android:previewLayout="@layout/recent_play_widget_preview"
+     android:initialLayout="@layout/recent_play_widget_layout" />

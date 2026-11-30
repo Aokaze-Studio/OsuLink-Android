@@ -1,0 +1,137 @@
+<!--
+  MIT License
+  Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
+-->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+        <style>
+            ::-webkit-scrollbar {
+                display: none;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                user-select: none;
+                background: #22191c;
+                color: #ede0e3;
+                font:
+                    13px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                padding: 14px;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .list {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .card {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
+                background: #2a2124;
+                border: 1px solid rgba(213, 194, 199, 0.25);
+            }
+            .avatar {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 1px solid rgba(213, 194, 199, 0.25);
+                flex-shrink: 0;
+                background: #352a2e;
+            }
+            .info {
+                flex: 1;
+                min-width: 0;
+            }
+            .username {
+                display: block;
+                color: #e86e9e;
+                font-size: 14px;
+                font-weight: 600;
+                text-decoration: underline;
+            }
+            .username:active {
+                opacity: 0.7;
+            }
+            .name {
+                display: block;
+                color: #d5c2c7;
+                font-size: 11px;
+                margin-top: 2px;
+            }
+            .label {
+                flex-shrink: 0;
+                color: #d5c2c7;
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="list" id="contributors-list"></div>
+        <script id="contributors-data" type="application/json">
+            __CONTRIBUTORS_JSON__
+        </script>
+        <script>
+            function embeddedContributors() {
+                const t = document.getElementById("contributors-data");
+                if (!t) return null;
+                try {
+                    const r = JSON.parse(t.textContent || "[]");
+                    return Array.isArray(r) ? r : null;
+                } catch (t) {
+                    return null;
+                }
+            }
+            async function fetchContributors() {
+                const t = await fetch("contributors.json");
+                if (!t.ok) throw new Error("Gagal load JSON");
+                const r = await t.json();
+                if (!Array.isArray(r)) throw new Error("Format JSON tidak valid");
+                return r;
+            }
+            function renderContributors(t) {
+                const r = document.getElementById("contributors-list");
+                ((r.innerHTML = ""),
+                    t.forEach(t => {
+                        const n = String(t.username || ""),
+                            o = String(t.name || ""),
+                            e = String(t.label || ""),
+                            a = String(t.github || ""),
+                            s = document.createElement("div");
+                        s.className = "card";
+                        const i = `https://github.com/${n}.png`;
+                        ((s.innerHTML = `\n      <img class="avatar" src="${i}" alt="${n}" onerror="this.style.visibility='hidden'">\n      <div class="info">\n        <a class="username" href="${a}" target="_blank" rel="noopener noreferrer">${n}</a>\n        <span class="name">${o}</span>\n      </div>\n      <span class="label">${e}</span>\n    `),
+                            r.appendChild(s));
+                    }));
+            }
+            async function loadContributors() {
+                try {
+                    let t = embeddedContributors();
+                    if (((t && 0 !== t.length) || (t = await fetchContributors()), !t || 0 === t.length))
+                        throw new Error("Data contributor kosong");
+                    renderContributors(t);
+                } catch (t) {
+                    (console.error("Error loading contributors:", t),
+                        (document.getElementById("contributors-list").innerHTML =
+                            '<p style="color:#D5C2C7;font-size:11px;">Gagal memuat data contributor.</p>'));
+                }
+            }
+            loadContributors();
+        </script>
+    </body>
+</html>
