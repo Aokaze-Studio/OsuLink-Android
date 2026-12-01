@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.aokaze.osulink.R
 import net.aokaze.osulink.feature.home.DashboardUiState
-import net.aokaze.osulink.ui.components.preview.PreviewSectionTitle
+import net.aokaze.osulink.ui.components.SectionFlag
 
 @Composable
 internal fun DashboardContent(
@@ -53,7 +53,10 @@ internal fun DashboardContent(
 
         if (articles.isNotEmpty()) {
             item(key = "newsTitle") {
-                PreviewSectionTitle(stringResource(R.string.dashboard_news_section))
+                SectionFlag(
+                    stringResource(R.string.dashboard_news_section),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                )
             }
 
             item(key = "featured") {

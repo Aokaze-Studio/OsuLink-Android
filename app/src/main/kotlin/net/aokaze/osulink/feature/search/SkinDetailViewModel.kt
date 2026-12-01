@@ -159,6 +159,7 @@ class SkinDetailViewModel(application: Application) : AndroidViewModel(applicati
                             _state.update {
                                 it.copy(phase = SkinDownloadPhase.READY, progress = 1f)
                             }
+                            importToGame()
                             return@launch
                         }
                         "error" -> {

@@ -39,52 +39,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.aokaze.osulink.R
 import net.aokaze.osulink.ui.components.OsuSpinner
-import net.aokaze.osulink.ui.components.trianglesLine
-
-@Composable
-internal fun BridgeConnectButton(
-    label: String,
-    loading: Boolean,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val greyed = loading || !enabled
-    Surface(
-        onClick = onClick,
-        enabled = enabled && !loading,
-        shape = RoundedCornerShape(50),
-        color = if (greyed) colorScheme.onSurface.copy(alpha = 0.12f) else colorScheme.primary,
-        contentColor = if (greyed) {
-            colorScheme.onSurface.copy(alpha = 0.38f)
-        } else {
-            colorScheme.onPrimary
-        },
-        modifier = modifier.heightIn(min = 44.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .trianglesLine(scaleAdjust = 0.6f)
-                .widthIn(min = if (loading) 48.dp else 112.dp)
-                .heightIn(min = 44.dp)
-                .padding(horizontal = 18.dp, vertical = 8.dp),
-        ) {
-            if (loading) {
-
-                OsuSpinner(size = 20.dp)
-            } else {
-                Text(
-                    label,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 internal fun BridgeDeviceRow(
@@ -103,7 +57,7 @@ internal fun BridgeDeviceRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = onClick != null) { onClick?.invoke() }
-                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DeviceIcon(os = os)
@@ -143,7 +97,7 @@ internal fun BridgeDeviceRow(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .clickable(onClick = onForget)
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }

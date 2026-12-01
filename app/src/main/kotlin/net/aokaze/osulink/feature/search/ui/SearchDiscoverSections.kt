@@ -56,6 +56,7 @@ import net.aokaze.osulink.ui.components.MapCoverImage
 import net.aokaze.osulink.ui.components.MapModeCounts
 import net.aokaze.osulink.ui.components.OsuSpinner
 import net.aokaze.osulink.ui.components.ScrollableFill
+import net.aokaze.osulink.ui.components.SectionFlag
 import net.aokaze.osulink.ui.components.carousel.AutoScrollPager
 
 private const val RailPreviewCount = 7
@@ -188,10 +189,8 @@ private fun SeeMoreCard(onClick: () -> Unit) {
 
 @Composable
 private fun RailHeader(title: String) {
-    Text(
+    SectionFlag(
         text = title,
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }

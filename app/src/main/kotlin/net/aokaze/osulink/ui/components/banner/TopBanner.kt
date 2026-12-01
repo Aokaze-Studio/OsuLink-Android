@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -90,6 +91,26 @@ val LocalBannerQueue = compositionLocalOf<BannerQueueState?> { null }
 @Composable
 fun rememberBannerQueue(): BannerQueueState =
     LocalBannerQueue.current ?: remember { BannerQueueState() }
+
+@Composable
+fun bannerInfoStyle(): BannerStyle {
+    val colorScheme = MaterialTheme.colorScheme
+    return BannerStyle(
+        containerColor = colorScheme.secondaryContainer,
+        contentColor = colorScheme.onSecondaryContainer,
+        icon = Icons.Filled.Info,
+    )
+}
+
+@Composable
+fun bannerErrorStyle(): BannerStyle {
+    val colorScheme = MaterialTheme.colorScheme
+    return BannerStyle(
+        containerColor = colorScheme.errorContainer,
+        contentColor = colorScheme.onErrorContainer,
+        icon = Icons.Filled.Warning,
+    )
+}
 
 @Composable
 fun BannerHost(state: BannerQueueState, modifier: Modifier = Modifier) {

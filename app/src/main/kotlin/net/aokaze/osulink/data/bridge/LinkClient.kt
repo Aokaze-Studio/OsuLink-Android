@@ -139,7 +139,6 @@ class LinkClient(private val context: Context) {
 
     suspend fun pair(
         target: DiscoveredBridge,
-        pin: String,
     ): Result<PairedBridge> = withContext(Dispatchers.IO) {
         runCatching {
             val nonce = randomHex(16)
@@ -162,7 +161,6 @@ class LinkClient(private val context: Context) {
                             put("deviceId", deviceId)
                             put("deviceName", deviceName)
                             put("deviceType", "phone")
-                            put("code", pin)
                             put("nonce", nonce)
                             put("timestamp", timestamp)
                         })
@@ -190,14 +188,9 @@ class LinkClient(private val context: Context) {
                         }
                         "osulink.error" -> {
                             val body = packet["body"]?.jsonObject
-                            val code = body?.get("code")?.jsonPrimitive?.contentOrNull
                             val message = body?.get("message")?.jsonPrimitive?.contentOrNull
                             error(
-                                if (code == "bad_pin") {
-                                    "bad_pin"
-                                } else {
-                                    message ?: context.getString(R.string.osulink_pairing_rejected)
-                                },
+                                message ?: context.getString(R.string.osulink_pairing_rejected),
                             )
                         }
                     }

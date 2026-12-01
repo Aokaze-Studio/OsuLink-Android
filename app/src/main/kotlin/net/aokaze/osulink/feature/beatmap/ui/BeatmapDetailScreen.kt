@@ -47,13 +47,15 @@ import net.aokaze.osulink.data.local.BookmarkStore
 import net.aokaze.osulink.feature.beatmap.BeatmapDetailViewModel
 import net.aokaze.osulink.feature.beatmap.BridgePhase
 import net.aokaze.osulink.rememberClickGuard
-import net.aokaze.osulink.ui.components.BridgeDockState
+import net.aokaze.osulink.ui.components.ConfirmDialog
 import net.aokaze.osulink.ui.components.DifficultyDrawer
 import net.aokaze.osulink.ui.components.banner.BannerStyle
+import net.aokaze.osulink.ui.components.banner.bannerErrorStyle
 import net.aokaze.osulink.ui.components.banner.rememberBannerQueue
 import net.aokaze.osulink.ui.components.preview.PreviewErrorScreen
 import net.aokaze.osulink.ui.components.preview.PreviewLoadingScreen
 import net.aokaze.osulink.ui.components.preview.PreviewScaffold
+import net.aokaze.osulink.ui.components.bridgeDockState
 import net.aokaze.osulink.ui.components.rememberBridgeOnline
 
 @Composable
@@ -74,17 +76,12 @@ fun BeatmapDetailScreen(
     val bridgeImportedText = stringResource(R.string.beatmap_bridge_imported)
 
     val banner = rememberBannerQueue()
-    val bannerColorScheme = MaterialTheme.colorScheme
     val successBannerStyle = BannerStyle(
         containerColor = OsuColors.green,
         contentColor = Color.White,
         icon = Icons.Filled.CheckCircle,
     )
-    val errorBannerStyle = BannerStyle(
-        containerColor = bannerColorScheme.errorContainer,
-        contentColor = bannerColorScheme.onErrorContainer,
-        icon = Icons.Filled.Warning,
-    )
+    val errorBannerStyle = bannerErrorStyle()
     val bookmarkRemovedStyle = BannerStyle(
         containerColor = OsuColors.amber,
         contentColor = Color(0xFF3A2A00),
@@ -127,6 +124,21 @@ fun BeatmapDetailScreen(
 
     val bms = state.beatmapset!!
     val previewUrl = bms.previewUrl
+
+    var nsfwAcknowledged by remember(beatmapsetId) { mutableStateOf(false) }
+    if (bms.nsfw == true && !nsfwAcknowledged) {
+        ConfirmDialog(
+            title = stringResource(R.string.beatmap_nsfw_warning_title),
+            text = stringResource(R.string.beatmap_nsfw_warning_desc, bms.title, bms.artist),
+            confirmLabel = stringResource(R.string.beatmap_nsfw_warning_continue),
+            dismissLabel = stringResource(R.string.beatmap_nsfw_warning_back),
+            confirmColor = MaterialTheme.colorScheme.primary,
+            confirmContentColor = MaterialTheme.colorScheme.onPrimary,
+            dismissOnClickOutside = false,
+            onConfirm = { nsfwAcknowledged = true },
+            onDismiss = onBack,
+        )
+    }
 
     var difficultyDrawerOpen by remember { mutableStateOf(false) }
     var bookmarked by remember(beatmapsetId) {
@@ -297,28 +309,13 @@ fun BeatmapDetailScreen(
         )
     }
 
-    var importAcknowledged by remember { mutableStateOf(false) }
-    LaunchedEffect(state.bridge.phase) {
-        if (state.bridge.phase == BridgePhase.IMPORTED) {
-            importAcknowledged = false
-            delay(3_000)
-            importAcknowledged = true
-        } else {
-            importAcknowledged = false
-        }
-    }
-
-    val bridgeDockState = when {
-        pairedBridge == null -> BridgeDockState.PAIR
-        bridgeOnline == false -> BridgeDockState.DISCONNECTED
-        state.bridge.phase == BridgePhase.RESOLVING ||
-            state.bridge.phase == BridgePhase.DOWNLOADING -> BridgeDockState.DOWNLOADING
-        state.bridge.phase == BridgePhase.READY -> BridgeDockState.EXPORT
-        state.bridge.phase == BridgePhase.IMPORTING -> BridgeDockState.IMPORTING
-        state.bridge.phase == BridgePhase.IMPORTED ->
-            if (importAcknowledged) BridgeDockState.DOWNLOAD else BridgeDockState.DONE
-        else -> BridgeDockState.DOWNLOAD
-    }
+    val dockState = bridgeDockState(
+        paired = pairedBridge != null,
+        online = bridgeOnline,
+        downloading = state.bridge.phase == BridgePhase.RESOLVING ||
+            state.bridge.phase == BridgePhase.DOWNLOADING,
+        importing = state.bridge.phase == BridgePhase.IMPORTING,
+    )
 
     PreviewScaffold(
         onBack = onBack,
@@ -364,7 +361,7 @@ fun BeatmapDetailScreen(
                 isPlaying = isPlaying,
                 isAudioLoading = isAudioLoading,
                 audioProgress = audioProgress,
-                bridge = bridgeDockState,
+                bridge = dockState,
                 bridgeProgress = state.bridge.progress,
                 onToggleAudio = toggleAudio,
                 onBridgeClick = {
@@ -373,27 +370,25 @@ fun BeatmapDetailScreen(
                     when {
                         pairedBridge == null -> onOpenPairing()
                         bridgeOnline == false -> onOpenPairing()
-                        state.bridge.phase == BridgePhase.READY -> viewModel.importToLazer()
                         else -> viewModel.sendToBridge(bms, state.selectedBeatmapId)
                     }
                 },
             )
         },
         content = {
-            item { DetailCover(bms) }
+            item {
+                DetailCover(
+                    bms = bms,
+                    creatorAvatarUrl = state.creatorAvatarUrl,
+                    onOpenProfile = onOpenProfile,
+                )
+            }
             item { DetailStatsRow(bms, state.selectedBeatmapId) }
             item {
                 DifficultySection(
                     beatmaps = bms.beatmaps,
                     selectedId = state.selectedBeatmapId,
                     onOpenDrawer = { difficultyDrawerOpen = true },
-                )
-            }
-            item {
-                CreatorSection(
-                    bms = bms,
-                    creatorAvatarUrl = state.creatorAvatarUrl,
-                    onOpenProfile = onOpenProfile,
                 )
             }
             item { InfoSection(bms, state.selectedBeatmapId) }

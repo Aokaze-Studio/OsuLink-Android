@@ -80,7 +80,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 12.dp, end = 12.dp, bottom = 80.dp),
         ) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(24.dp))
 
             SectionLabel(stringResource(R.string.settings_system_section))
             Spacer(Modifier.height(8.dp))
@@ -103,7 +103,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(8.dp))
 
             AboutItem(
-                icon = ImageVector.vectorResource(R.drawable.ic_osu_pairing),
+                icon = ImageVector.vectorResource(R.drawable.ic_osulink),
                 title = stringResource(R.string.settings_pairing_title),
 
                 subtitle = stringResource(R.string.settings_pairing_desc),

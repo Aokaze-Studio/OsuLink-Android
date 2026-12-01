@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +49,7 @@ import net.aokaze.osulink.core.util.formatNumberGrouped
 import net.aokaze.osulink.core.util.formatStat
 import net.aokaze.osulink.data.model.BeatmapDto
 import net.aokaze.osulink.data.model.BeatmapsetDto
+import net.aokaze.osulink.ui.components.StatCell
 import net.aokaze.osulink.ui.components.preview.PreviewSectionDivider as SectionDivider
 import net.aokaze.osulink.ui.components.preview.PreviewSectionTitle as SectionTitle
 
@@ -76,27 +78,30 @@ internal fun InfoSection(bms: BeatmapsetDto, selectedBeatmapId: Int?) {
         }
 
         InfoSubtitle(stringResource(R.string.beatmap_info_metadata))
-        Surface(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(12.dp),
-            color = colorScheme.surfaceVariant.copy(alpha = 0.16f),
         ) {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                map?.version?.takeIf { it.isNotBlank() }?.let { version ->
-                    InfoMetaRow(stringResource(R.string.beatmap_info_difficulty), version)
+                source?.let { InfoMetaRow(stringResource(R.string.beatmap_info_source), it) }
+                if (genre != null && language != null) {
+                    InfoHalfRow(
+                        leftLabel = stringResource(R.string.beatmap_info_genre),
+                        leftValue = genre,
+                        rightLabel = stringResource(R.string.beatmap_info_language),
+                        rightValue = language,
+                    )
+                } else {
+                    genre?.let { InfoMetaRow(stringResource(R.string.beatmap_info_genre), it) }
+                    language?.let { InfoMetaRow(stringResource(R.string.beatmap_info_language), it) }
                 }
-                status?.let { InfoMetaRow(stringResource(R.string.beatmap_info_status), it.uppercase()) }
-                genre?.let { InfoMetaRow(stringResource(R.string.beatmap_info_genre), it) }
-                language?.let { InfoMetaRow(stringResource(R.string.beatmap_info_language), it) }
                 rankedDate?.let {
                     InfoMetaRow(
                         stringResource(R.string.beatmap_info_ranked),
                         formatLongDate(it, context.resources),
                     )
                 }
-                source?.let { InfoMetaRow(stringResource(R.string.beatmap_info_source), it) }
                 tags?.let { value ->
                     InfoMetaRow(
                         stringResource(R.string.beatmap_info_tags),
@@ -134,47 +139,108 @@ internal fun InfoSection(bms: BeatmapsetDto, selectedBeatmapId: Int?) {
                         )
                     }
                 }
-                bms.video?.let {
-                    InfoMetaRow(
-                        stringResource(R.string.beatmap_info_video),
-                        stringResource(
-                            if (it) R.string.beatmap_info_yes else R.string.beatmap_info_no,
-                        ),
-                    )
-                }
-                bms.nsfw?.let {
-                    InfoMetaRow(
-                        stringResource(R.string.beatmap_info_nsfw),
-                        stringResource(
-                            if (it) R.string.beatmap_info_yes else R.string.beatmap_info_no,
-                        ),
-                    )
-                }
-                bms.offset?.takeIf { it != 0 }?.let {
-                    InfoMetaRow(stringResource(R.string.beatmap_info_offset), "$it ms")
-                }
-                map?.playcount?.takeIf { it > 0 }?.let {
-                    InfoMetaRow(
-                        stringResource(R.string.beatmap_info_playcount),
-                        formatNumberGrouped(it),
-                    )
-                }
-                map?.passcount?.takeIf { it > 0 }?.let {
-                    InfoMetaRow(
-                        stringResource(R.string.beatmap_info_passcount),
-                        formatNumberGrouped(it),
-                    )
-                }
-                map?.id?.let {
-                    InfoMetaRow(stringResource(R.string.beatmap_info_beatmap_id), it.toString())
-                }
-                InfoMetaRow(
-                    stringResource(R.string.beatmap_info_beatmapset_id),
-                    bms.id.toString(),
+            }
+        }
+
+        if (map != null) {
+            Spacer(Modifier.height(12.dp))
+            InfoSubtitle(stringResource(R.string.beatmap_info_success_rate))
+            SuccessRateCard(map)
+        }
+        Spacer(Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun SuccessRateCard(map: BeatmapDto) {
+    val colorScheme = MaterialTheme.colorScheme
+    val plays = map.playcount ?: 0
+    val passes = map.passcount ?: 0
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 4.dp)) {
+            if (plays <= 0) {
+                Text(
+                    stringResource(R.string.beatmap_info_no_scores),
+                    fontSize = 12.sp,
+                    color = colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
+
+            val ratio = (passes.toFloat() / plays.toFloat()).coerceIn(0f, 1f)
+            val percent = String.format(Locale.US, "%.1f", ratio * 100f)
+            Text(
+                stringResource(
+                    R.string.beatmap_info_success_format,
+                    percent,
+                    formatNumberGrouped(passes.toLong()),
+                    formatNumberGrouped(plays.toLong()),
+                ),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(colorScheme.surfaceContainerHighest),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(ratio)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(colorScheme.primary),
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun InfoHalfRow(
+    leftLabel: String,
+    leftValue: String,
+    rightLabel: String,
+    rightValue: String,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        InfoHalf(leftLabel, leftValue, Modifier.weight(1f))
+        Spacer(Modifier.width(12.dp))
+        InfoHalf(rightLabel, rightValue, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun InfoHalf(label: String, value: String, modifier: Modifier = Modifier) {
+    val colorScheme = MaterialTheme.colorScheme
+    Column(modifier = modifier) {
+        Text(
+            label,
+            fontSize = 11.sp,
+            color = colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            value,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -212,53 +278,30 @@ private fun InfoStatsCard(map: BeatmapDto, beatmapsetBpm: Double?) {
         stringResource(R.string.beatmap_info_hp) to formatStatValue(map.hp),
     )
 
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.16f),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
-            stats.chunked(3).forEach { row ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    row.forEach { (label, value) ->
-                        InfoStatCell(
-                            value = value,
-                            label = label,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    repeat(3 - row.size) {
-                        Spacer(Modifier.weight(1f))
-                    }
+        stats.chunked(3).forEachIndexed { index, row ->
+            if (index > 0) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                row.forEach { (label, value) ->
+                    StatCell(
+                        value = value,
+                        label = label,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                repeat(3 - row.size) {
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun InfoStatCell(value: String, label: String, modifier: Modifier = Modifier) {
-    val colorScheme = MaterialTheme.colorScheme
-    Column(
-        modifier = modifier.padding(horizontal = 6.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            value,
-            fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            label,
-            fontSize = 10.sp,
-            color = colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -296,50 +339,3 @@ private fun formatMapCount(value: Int?): String =
 
 private fun formatStatValue(value: Double?): String =
     value?.let { formatStat(it) } ?: "-"
-
-@Composable
-internal fun CreatorSection(
-    bms: BeatmapsetDto,
-    creatorAvatarUrl: String?,
-    onOpenProfile: (Int) -> Unit,
-) {
-    val colorScheme = MaterialTheme.colorScheme
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        SectionDivider()
-        SectionTitle(stringResource(R.string.beatmap_creator))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { (bms.creatorId ?: bms.userId)?.let(onOpenProfile) }
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center,
-            ) {
-                AsyncImage(
-                    model = creatorAvatarUrl,
-                    contentDescription = bms.creator,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape),
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Text(
-                bms.creator ?: stringResource(R.string.common_unknown),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-    }
-}

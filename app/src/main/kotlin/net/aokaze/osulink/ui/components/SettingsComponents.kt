@@ -26,13 +26,7 @@ import net.aokaze.osulink.core.theme.osuPink
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = osuPink(LocalContext.current),
-        modifier = modifier,
-    )
+    SectionFlag(text = text, modifier = modifier)
 }
 
 @Composable

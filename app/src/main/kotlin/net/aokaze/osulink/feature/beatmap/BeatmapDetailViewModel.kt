@@ -272,6 +272,7 @@ class BeatmapDetailViewModel(application: Application) : BaseViewModel(applicati
                             _state.value = _state.value.copy(
                                 bridge = BridgeUiState(phase = BridgePhase.READY, progress = 1f),
                             )
+                            importToLazer()
                             return@launch
                         }
                         "error" -> {

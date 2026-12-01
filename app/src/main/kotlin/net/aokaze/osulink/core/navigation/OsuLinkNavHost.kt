@@ -11,15 +11,19 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -31,6 +35,8 @@ import androidx.navigation.navArgument
 import kotlinx.coroutines.delay
 import net.aokaze.UpdateFeatures.UpdateCheckViewModel
 import net.aokaze.UpdateFeatures.UpdatePopup
+import net.aokaze.osulink.OsuLinkApp
+import net.aokaze.osulink.R
 import net.aokaze.osulink.feature.auth.AuthStatus
 import net.aokaze.osulink.feature.auth.AuthViewModel
 import net.aokaze.osulink.data.model.SkinDto
@@ -50,8 +56,9 @@ import net.aokaze.osulink.feature.settings.ui.LanguagePickerScreen
 import net.aokaze.osulink.feature.settings.ui.LicensesScreen
 import net.aokaze.osulink.feature.settings.ui.bancho.BanchoStatusScreen
 import net.aokaze.osulink.rememberClickGuard
-import net.aokaze.osulink.ui.components.BridgeStatusPill
 import net.aokaze.osulink.ui.components.OsuSpinner
+import net.aokaze.osulink.ui.components.banner.BannerStyle
+import net.aokaze.osulink.ui.components.banner.LocalBannerQueue
 
 private const val NavDuration = 280
 
@@ -70,6 +77,41 @@ fun OsuLinkNavHost(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val updateInfo by updateViewModel.updateInfo.collectAsStateWithLifecycle()
     val guard = rememberClickGuard()
+
+    val context = LocalContext.current
+    val banner = LocalBannerQueue.current
+    val bridgeRepository = remember(context) {
+        (context.applicationContext as OsuLinkApp).container.bridgeRepository
+    }
+    val pairing by bridgeRepository.pairing.collectAsStateWithLifecycle()
+    val online by bridgeRepository.online.collectAsStateWithLifecycle()
+    var bridgeConnected by remember { mutableStateOf<Boolean?>(null) }
+
+    val bridgeColorScheme = MaterialTheme.colorScheme
+    val connectedBannerStyle = BannerStyle(
+        containerColor = bridgeColorScheme.primary,
+        contentColor = bridgeColorScheme.onPrimary,
+        icon = Icons.Filled.CheckCircle,
+    )
+    val disconnectedBannerStyle = BannerStyle(
+        containerColor = bridgeColorScheme.errorContainer,
+        contentColor = bridgeColorScheme.onErrorContainer,
+        icon = Icons.Filled.Warning,
+    )
+
+    LaunchedEffect(pairing?.key, online) {
+        val connected = pairing != null && online == true
+        val previous = bridgeConnected
+        bridgeConnected = connected
+        if (previous == null || previous == connected) return@LaunchedEffect
+
+        banner?.show(
+            context.getString(
+                if (connected) R.string.bridge_connected else R.string.bridge_disconnected,
+            ),
+            if (connected) connectedBannerStyle else disconnectedBannerStyle,
+        )
+    }
 
     LaunchedEffect(Unit) {
         updateViewModel.checkForUpdate()
@@ -298,20 +340,6 @@ fun OsuLinkNavHost(
             onDismiss = { updateViewModel.dismiss() },
         )
     }
-
-        if (state.status == AuthStatus.AUTHENTICATED) {
-            BridgeStatusPill(
-                onClick = {
-                    if (navController.currentDestination?.route != AppRoutes.PAIRING) {
-                        navController.navigate(AppRoutes.PAIRING) { launchSingleTop = true }
-                    }
-                },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = 2.dp),
-            )
-        }
 
     }
 }

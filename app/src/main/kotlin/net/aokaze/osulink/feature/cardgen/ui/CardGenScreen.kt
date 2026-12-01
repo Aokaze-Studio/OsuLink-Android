@@ -113,11 +113,13 @@ fun CardGenScreen(
                 .fillMaxSize()
 
                 .systemBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(vertical = 12.dp),
         ) {
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
             ) {
@@ -138,135 +140,142 @@ fun CardGenScreen(
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
-
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(ratio)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(colorResource(R.color.cardgen_dark_alt)),
-                contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
             ) {
-                AnimatedContent(
-                    targetState = state.bitmap,
-                    transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
-                    label = "cardPreview",
-                ) { bmp ->
-                    if (bmp != null) {
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = stringResource(R.string.cardgen_preview),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(8.dp),
-                        )
-                    } else {
-                        OsuSpinner(size = 36.dp)
-                    }
-                }
-                if (state.isLoading && state.bitmap != null) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.35f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        OsuSpinner(size = 26.dp, withBox = false)
-                    }
-                }
-            }
-
-            state.error?.let { message ->
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    message,
-                    color = colorScheme.error,
-                    fontSize = 12.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
 
-            Spacer(Modifier.height(20.dp))
-
-            CardGenLabel(stringResource(R.string.cardgen_mode))
-            Spacer(Modifier.height(8.dp))
-            CardGenDropdown(
-                value = WidgetMode.displayName(state.mode),
-                options = WidgetMode.ALL.map { WidgetMode.displayName(it) to it },
-                selected = state.mode,
-                onSelect = viewModel::setMode,
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            CardGenLabel(stringResource(R.string.cardgen_template))
-            Spacer(Modifier.height(8.dp))
-            CardGenDropdown(
-                value = when (state.template) {
-                    TEMPLATE_SKILLS -> stringResource(R.string.cardgen_template_skills)
-                    TEMPLATE_MINI -> stringResource(R.string.cardgen_template_mini)
-                    else -> stringResource(R.string.cardgen_template_stats)
-                },
-                options = listOf(
-                    stringResource(R.string.cardgen_template_stats) to TEMPLATE_STATS,
-                    stringResource(R.string.cardgen_template_skills) to TEMPLATE_SKILLS,
-                    stringResource(R.string.cardgen_template_mini) to TEMPLATE_MINI,
-                ),
-                selected = state.template,
-                onSelect = viewModel::setTemplate,
-            )
-
-            Spacer(Modifier.weight(1f))
-
-            Surface(
-                onClick = {
-                    if (sharing || !guard()) return@Surface
-                    Haptic.perform(context, Haptic.Tap)
-                    sharing = true
-                    scope.launch {
-                        try {
-                            val uri = viewModel.prepareShare()
-                            uri?.let { CardShare.share(context, it) }
-                        } finally {
-                            sharing = false
-                        }
-                    }
-                },
-                enabled = state.bitmap != null,
-                shape = RoundedCornerShape(50),
-                color = colorScheme.primary,
-                contentColor = colorScheme.onPrimary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-            ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .trianglesLine(alpha = 0.4f, scaleAdjust = 0.35f, spawnRatio = 2.5f),
+                        .fillMaxWidth()
+                        .aspectRatio(ratio)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(colorResource(R.color.cardgen_dark_alt)),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Rounded.Share,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.cardgen_complete),
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                    AnimatedContent(
+                        targetState = state.bitmap,
+                        transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) },
+                        label = "cardPreview",
+                    ) { bmp ->
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = stringResource(R.string.cardgen_preview),
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(8.dp),
+                            )
+                        } else {
+                            OsuSpinner(size = 36.dp)
+                        }
+                    }
+                    if (state.isLoading && state.bitmap != null) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.35f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            OsuSpinner(size = 26.dp, withBox = false)
+                        }
                     }
                 }
+
+                state.error?.let { message ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        message,
+                        color = colorScheme.error,
+                        fontSize = 12.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                CardGenLabel(stringResource(R.string.cardgen_mode))
+                Spacer(Modifier.height(8.dp))
+                CardGenDropdown(
+                    value = WidgetMode.displayName(state.mode),
+                    options = WidgetMode.ALL.map { WidgetMode.displayName(it) to it },
+                    selected = state.mode,
+                    onSelect = viewModel::setMode,
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                CardGenLabel(stringResource(R.string.cardgen_template))
+                Spacer(Modifier.height(8.dp))
+                CardGenDropdown(
+                    value = when (state.template) {
+                        TEMPLATE_SKILLS -> stringResource(R.string.cardgen_template_skills)
+                        TEMPLATE_MINI -> stringResource(R.string.cardgen_template_mini)
+                        else -> stringResource(R.string.cardgen_template_stats)
+                    },
+                    options = listOf(
+                        stringResource(R.string.cardgen_template_stats) to TEMPLATE_STATS,
+                        stringResource(R.string.cardgen_template_skills) to TEMPLATE_SKILLS,
+                        stringResource(R.string.cardgen_template_mini) to TEMPLATE_MINI,
+                    ),
+                    selected = state.template,
+                    onSelect = viewModel::setTemplate,
+                )
+
+                Spacer(Modifier.weight(1f))
+
+                Surface(
+                    onClick = {
+                        if (sharing || !guard()) return@Surface
+                        Haptic.perform(context, Haptic.Tap)
+                        sharing = true
+                        scope.launch {
+                            try {
+                                val uri = viewModel.prepareShare()
+                                uri?.let { CardShare.share(context, it) }
+                            } finally {
+                                sharing = false
+                            }
+                        }
+                    },
+                    enabled = state.bitmap != null,
+                    shape = RoundedCornerShape(50),
+                    color = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .trianglesLine(alpha = 0.4f, scaleAdjust = 0.35f, spawnRatio = 2.5f),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                stringResource(R.string.cardgen_complete),
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
             }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

@@ -49,8 +49,8 @@ import net.aokaze.osulink.feature.search.SkinDetailViewModel
 import net.aokaze.osulink.feature.search.SkinDownloadPhase
 import net.aokaze.osulink.rememberClickGuard
 import net.aokaze.osulink.ui.components.BridgeActionButton
-import net.aokaze.osulink.ui.components.BridgeDockState
 import net.aokaze.osulink.ui.components.OsuSpinner
+import net.aokaze.osulink.ui.components.bridgeDockState
 import net.aokaze.osulink.ui.components.preview.PreviewScaffold
 import net.aokaze.osulink.ui.components.preview.PreviewSectionDivider
 import net.aokaze.osulink.ui.components.preview.PreviewSectionTitle
@@ -95,28 +95,13 @@ fun SkinDetailScreen(
         state.phase == SkinDownloadPhase.IMPORTING
     val bridgeOnline = rememberBridgeOnline(pairing)
 
-    var importAcknowledged by remember { mutableStateOf(false) }
-    LaunchedEffect(state.phase) {
-        if (state.phase == SkinDownloadPhase.IMPORTED) {
-            importAcknowledged = false
-            delay(3_000)
-            importAcknowledged = true
-        } else {
-            importAcknowledged = false
-        }
-    }
-
-    val bridgeDockState = when {
-        pairing == null -> BridgeDockState.PAIR
-        bridgeOnline == false -> BridgeDockState.DISCONNECTED
-        state.phase == SkinDownloadPhase.RESOLVING ||
-            state.phase == SkinDownloadPhase.DOWNLOADING -> BridgeDockState.DOWNLOADING
-        state.phase == SkinDownloadPhase.READY -> BridgeDockState.EXPORT
-        state.phase == SkinDownloadPhase.IMPORTING -> BridgeDockState.IMPORTING
-        state.phase == SkinDownloadPhase.IMPORTED ->
-            if (importAcknowledged) BridgeDockState.EXPORT else BridgeDockState.DONE
-        else -> BridgeDockState.DOWNLOAD
-    }
+    val dockState = bridgeDockState(
+        paired = pairing != null,
+        online = bridgeOnline,
+        downloading = state.phase == SkinDownloadPhase.RESOLVING ||
+            state.phase == SkinDownloadPhase.DOWNLOADING,
+        importing = state.phase == SkinDownloadPhase.IMPORTING,
+    )
 
     val smoothBridgeProgress by animateFloatAsState(
         targetValue = if (state.phase == SkinDownloadPhase.DOWNLOADING) state.progress else 0f,
@@ -155,7 +140,7 @@ fun SkinDetailScreen(
         },
         dock = {
             BridgeActionButton(
-                state = bridgeDockState,
+                state = dockState,
                 progress = smoothBridgeProgress,
                 enabled = canDownload && detail != null && !busy,
                 onClick = {
@@ -164,8 +149,6 @@ fun SkinDetailScreen(
                     when {
                         pairing == null -> onOpenPairing()
                         bridgeOnline == false -> onOpenPairing()
-                        detail != null && state.phase == SkinDownloadPhase.READY ->
-                            viewModel.importToGame()
                         !busy -> viewModel.download()
                     }
                 },

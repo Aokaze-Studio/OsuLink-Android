@@ -27,10 +27,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,24 +83,18 @@ fun WidgetSettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colorScheme.background)
-            .systemBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .systemBarsPadding(),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
         ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.beatmap_back),
-                    tint = colorScheme.onSurface,
-                )
-            }
             ScreenTitle(
                 iconRes = R.drawable.ic_osu_settings,
                 title = stringResource(R.string.settings_widget_edit_title),
-                modifier = Modifier.weight(1f),
+                textColor = colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         HeaderDivider()
@@ -110,7 +102,8 @@ fun WidgetSettingsScreen(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp),
         ) {
             Spacer(Modifier.height(10.dp))
             Text(
@@ -183,6 +176,7 @@ fun WidgetSettingsScreen(
             contentColor = colorScheme.onPrimary,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .height(52.dp),
         ) {
             Box(
@@ -263,6 +257,7 @@ private fun SettingsLabel(title: String, desc: String) {
                 title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
         Spacer(Modifier.height(2.dp))
@@ -293,6 +288,7 @@ private fun ModeGrid(selected: String, onSelect: (String) -> Unit) {
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                         border = BorderStroke(
                             width = if (isSelected) 1.4.dp else 1.dp,
                             color = if (isSelected) {
@@ -360,6 +356,7 @@ private fun LayoutOption(
         } else {
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(
             width = if (selected) 1.4.dp else 1.dp,
             color = if (selected) {

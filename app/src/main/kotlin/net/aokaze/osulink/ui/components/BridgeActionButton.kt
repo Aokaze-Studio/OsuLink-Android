@@ -16,9 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,10 +44,21 @@ internal enum class BridgeDockState {
     PAIR,
     DOWNLOAD,
     DOWNLOADING,
-    EXPORT,
     IMPORTING,
-    DONE,
     DISCONNECTED,
+}
+
+internal fun bridgeDockState(
+    paired: Boolean,
+    online: Boolean?,
+    downloading: Boolean,
+    importing: Boolean,
+): BridgeDockState = when {
+    !paired -> BridgeDockState.PAIR
+    online == false -> BridgeDockState.DISCONNECTED
+    downloading -> BridgeDockState.DOWNLOADING
+    importing -> BridgeDockState.IMPORTING
+    else -> BridgeDockState.DOWNLOAD
 }
 
 @Composable
@@ -96,24 +105,12 @@ internal fun BridgeActionButton(
                     maxLines = 1,
                 )
                 BridgeDockState.DISCONNECTED, BridgeDockState.PAIR -> Icon(
-                    painterResource(R.drawable.ic_osu_pairing),
+                    painterResource(R.drawable.ic_osulink),
                     contentDescription = stringResource(R.string.beatmap_bridge_disconnected),
                     tint = colorScheme.primary,
                     modifier = Modifier.size(22.dp),
                 )
-                BridgeDockState.EXPORT -> Icon(
-                    Icons.Rounded.FileUpload,
-                    contentDescription = stringResource(R.string.beatmap_bridge_import),
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(22.dp),
-                )
                 BridgeDockState.IMPORTING -> OsuSpinner(size = 20.dp)
-                BridgeDockState.DONE -> Icon(
-                    Icons.Rounded.CheckCircle,
-                    contentDescription = stringResource(R.string.beatmap_bridge_imported),
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(22.dp),
-                )
             }
         }
     }

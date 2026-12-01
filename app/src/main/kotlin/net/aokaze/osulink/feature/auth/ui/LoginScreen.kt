@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,7 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -74,10 +73,10 @@ fun LoginScreen(viewModel: AuthViewModel) {
             verticalArrangement = Arrangement.Center,
         ) {
             Icon(
-                Icons.Filled.Favorite,
+                painter = painterResource(R.drawable.ic_osulink),
                 contentDescription = null,
-                tint = colorResource(R.color.osu_pink),
-                modifier = Modifier.size(64.dp),
+                tint = Color.Unspecified,
+                modifier = Modifier.size(72.dp),
             )
 
             Spacer(Modifier.height(16.dp))

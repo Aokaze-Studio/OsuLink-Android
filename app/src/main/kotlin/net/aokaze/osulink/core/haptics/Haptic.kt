@@ -6,6 +6,7 @@
 package net.aokaze.osulink.core.haptics
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -18,9 +19,16 @@ object Haptic {
         val amplitude: Int,
     )
 
-    val Tap = Spec(durationMs = 18L, amplitude = 90)
-    val LongPress = Spec(durationMs = 35L, amplitude = 180)
-    val Selection = Spec(durationMs = 12L, amplitude = 60)
+    val Tap = Spec(durationMs = 24L, amplitude = 200)
+    val LongPress = Spec(durationMs = 40L, amplitude = 255)
+    val Selection = Spec(durationMs = 20L, amplitude = 160)
+
+    private val attributes: AudioAttributes by lazy {
+        AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+    }
 
     fun perform(
         context: Context,
@@ -39,22 +47,16 @@ object Haptic {
             if (!vibrator.hasVibrator()) return
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-
-                val effect = if (vibrator.hasAmplitudeControl()) {
-                    VibrationEffect.createOneShot(
-                        spec.durationMs,
-                        spec.amplitude.coerceIn(1, 255),
-                    )
+                val duration = spec.durationMs.coerceAtLeast(20L)
+                val amplitude = if (vibrator.hasAmplitudeControl()) {
+                    spec.amplitude.coerceIn(1, 255)
                 } else {
-                    VibrationEffect.createOneShot(
-                        spec.durationMs,
-                        VibrationEffect.DEFAULT_AMPLITUDE,
-                    )
+                    VibrationEffect.DEFAULT_AMPLITUDE
                 }
-                vibrator.vibrate(effect)
+                vibrator.vibrate(VibrationEffect.createOneShot(duration, amplitude), attributes)
             } else {
                 @Suppress("DEPRECATION")
-                vibrator.vibrate(spec.durationMs)
+                vibrator.vibrate(spec.durationMs.coerceAtLeast(20L))
             }
         }
     }
