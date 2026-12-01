@@ -51,12 +51,14 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import net.aokaze.osulink.R
 import net.aokaze.osulink.core.refresh.RootRefresh
+import net.aokaze.osulink.core.util.GameModes
 import net.aokaze.osulink.data.model.BeatmapsetDto
 import net.aokaze.osulink.data.model.MostPlayedBeatmapDto
 import net.aokaze.osulink.feature.maps.MapsTabState
 import net.aokaze.osulink.ui.components.EmptyState
 import net.aokaze.osulink.ui.components.ErrorState
 import net.aokaze.osulink.ui.components.MapCoverImage
+import net.aokaze.osulink.ui.components.MapModeCounts
 import net.aokaze.osulink.ui.components.OsuPullToRefresh
 import net.aokaze.osulink.ui.components.OsuSpinner
 import net.aokaze.osulink.ui.components.ScrollableFill
@@ -284,6 +286,11 @@ internal fun FavouriteTabContent(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            if (bms.beatmaps.isNotEmpty()) {
+                                Spacer(Modifier.width(10.dp))
+                                MapModeCounts(counts = GameModes.countsOf(bms.beatmaps))
+                            }
+                            Spacer(Modifier.width(10.dp))
                             val star = bms.beatmaps.firstOrNull()?.difficultyRating
                             Text(
                                 stringResource(R.string.maps_star_format, star ?: 0.0),

@@ -3,15 +3,12 @@ Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio */
 
 package net.aokaze.osulink.feature.search.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,10 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,8 +54,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.aokaze.osulink.R
+import net.aokaze.osulink.core.util.GameModes
 import net.aokaze.osulink.data.model.BeatmapsetDto
-import net.aokaze.osulink.feature.search.DiscoverRail
+import net.aokaze.osulink.data.model.SkinDto
 import net.aokaze.osulink.feature.search.DiscoverRailData
 import net.aokaze.osulink.feature.search.SearchTab
 import net.aokaze.osulink.feature.search.SearchUiState
@@ -69,19 +64,20 @@ import net.aokaze.osulink.feature.search.SearchViewModel
 import net.aokaze.osulink.ui.components.EmptyState
 import net.aokaze.osulink.ui.components.ErrorState
 import net.aokaze.osulink.ui.components.MapCoverImage
+import net.aokaze.osulink.ui.components.MapModeCounts
 import net.aokaze.osulink.ui.components.OsuPullToRefresh
 import net.aokaze.osulink.ui.components.OsuSpinner
 import net.aokaze.osulink.ui.components.OsuTabs
 import net.aokaze.osulink.ui.components.ScrollableFill
 import net.aokaze.osulink.ui.components.SearchField
 import net.aokaze.osulink.ui.components.SearchToggleButton
-import net.aokaze.osulink.ui.components.SectionDetailLayer
 
 @Composable
 fun SearchScreen(
     onClose: () -> Unit,
     onOpenBeatmapDetail: (Int) -> Unit,
-    onOpenPairing: () -> Unit,
+    onOpenSkinDetail: (SkinDto) -> Unit,
+    onOpenRailDetail: (String) -> Unit,
     ready: Boolean = true,
     viewModel: SearchViewModel = viewModel(),
 ) {
@@ -92,20 +88,6 @@ fun SearchScreen(
     LaunchedEffect(ready) {
         if (ready) viewModel.loadDiscovery()
     }
-
-    var layerRailName by rememberSaveable { mutableStateOf<String?>(null) }
-    var layerOpen by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = layerOpen || state.skinDetailOpen) {
-        if (state.skinDetailOpen) viewModel.closeSkin() else layerOpen = false
-    }
-    val liveRail = layerRailName
-        ?.let { name -> DiscoverRail.entries.firstOrNull { it.name == name } }
-        ?.let { id -> state.discoverRails.firstOrNull { it.rail == id } }
-    var cachedRail by remember { mutableStateOf<DiscoverRailData?>(null) }
-    LaunchedEffect(liveRail) {
-        if (liveRail != null) cachedRail = liveRail
-    }
-    val layerRail = liveRail ?: cachedRail
 
     Box(
         modifier = Modifier
@@ -198,77 +180,14 @@ fun SearchScreen(
                     onRetry = viewModel::retry,
                     onRefreshDiscover = { viewModel.loadDiscovery(force = true) },
                     onRefreshSkins = { viewModel.loadSkins(force = true) },
-                    onSeeMore = { rail ->
-                        layerRailName = rail.rail.name
-                        layerOpen = true
-                    },
+                    onSeeMore = { rail -> onOpenRailDetail(rail.rail.name) },
                     onOpenBeatmapDetail = onOpenBeatmapDetail,
                 )
                 SearchTab.SKINS -> SkinResults(
                     state = state,
                     onRetry = { viewModel.loadSkins(force = true) },
-                    onOpenSkin = viewModel::openSkin,
+                    onOpenSkin = onOpenSkinDetail,
                 )
-            }
-        }
-    }
-
-    AnimatedVisibility(
-        visible = state.skinDetailOpen,
-        enter = slideInHorizontally(
-            animationSpec = tween(300),
-            initialOffsetX = { it },
-        ) + fadeIn(tween(200)),
-        exit = slideOutHorizontally(
-            animationSpec = tween(260),
-            targetOffsetX = { it },
-        ) + fadeOut(tween(180)),
-    ) {
-        state.selectedSkin?.let { skin ->
-            SkinDetailScreen(
-                skin = skin,
-                onBack = viewModel::closeSkin,
-                onOpenPairing = onOpenPairing,
-            )
-        }
-    }
-
-    AnimatedVisibility(
-        visible = layerOpen && layerRail != null,
-        enter = slideInHorizontally(
-            animationSpec = tween(300),
-            initialOffsetX = { it },
-        ) + fadeIn(tween(200)),
-        exit = slideOutHorizontally(
-            animationSpec = tween(260),
-            targetOffsetX = { it },
-        ) + fadeOut(tween(180)),
-    ) {
-        val openRail = layerRail ?: return@AnimatedVisibility
-        SectionDetailLayer(
-            title = stringResource(railTitleRes(openRail.rail)),
-            onBack = { layerOpen = false },
-            isRefreshing = state.isRefreshing,
-            onRefresh = { viewModel.refreshRail(openRail.rail) },
-        ) {
-            items(openRail.items, key = { it.id }) { bms ->
-                SectionMapRow(bms = bms, onClick = { onOpenBeatmapDetail(bms.id) })
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                )
-            }
-            if (openRail.nextCursor != null) {
-                item(key = "loadMore") {
-                    LaunchedEffect(openRail.rail, openRail.items.size) {
-                        viewModel.loadMore(openRail.rail)
-                    }
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(20.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        OsuSpinner(size = 24.dp)
-                    }
-                }
             }
         }
     }
@@ -344,7 +263,7 @@ private fun BeatmapResults(
 }
 
 @Composable
-private fun SectionMapRow(bms: BeatmapsetDto, onClick: () -> Unit) {
+internal fun SectionMapRow(bms: BeatmapsetDto, onClick: () -> Unit) {
     val colorScheme = MaterialTheme.colorScheme
     val stars = bms.beatmaps.maxOfOrNull { it.difficultyRating } ?: 0.0
     Row(
@@ -386,6 +305,10 @@ private fun SectionMapRow(bms: BeatmapsetDto, onClick: () -> Unit) {
                 fontSize = 11.sp,
                 color = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
+        }
+        if (bms.beatmaps.isNotEmpty()) {
+            Spacer(Modifier.width(10.dp))
+            MapModeCounts(counts = GameModes.countsOf(bms.beatmaps))
         }
         if (stars > 0.0) {
             Spacer(Modifier.width(10.dp))

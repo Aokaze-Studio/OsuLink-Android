@@ -26,13 +26,6 @@
     <color name="cardgen_dark">#14161C</color>
     <color name="cardgen_dark_alt">#101218</color>
     <color name="richtext_link">#FF66AB</color>
-    <color name="widget_grade_ssh">#FFD700</color>
-    <color name="widget_grade_ss">#FFE066</color>
-    <color name="widget_grade_s">#FF9800</color>
-    <color name="widget_grade_a">#4CAF50</color>
-    <color name="widget_grade_b">#2196F3</color>
-    <color name="widget_grade_c">#9C27B0</color>
-    <color name="widget_grade_d">#9E9E9E</color>
     <color name="daily_challenge_bg">#1565C0</color>
     <color name="osu_loading_box">#000000</color>
 

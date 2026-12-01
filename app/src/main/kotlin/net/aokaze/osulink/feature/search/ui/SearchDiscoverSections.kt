@@ -46,12 +46,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.aokaze.osulink.R
+import net.aokaze.osulink.core.util.GameModes
 import net.aokaze.osulink.data.model.BeatmapsetDto
 import net.aokaze.osulink.feature.search.DiscoverRail
 import net.aokaze.osulink.feature.search.DiscoverRailData
 import net.aokaze.osulink.feature.search.SearchUiState
 import net.aokaze.osulink.ui.components.ErrorState
 import net.aokaze.osulink.ui.components.MapCoverImage
+import net.aokaze.osulink.ui.components.MapModeCounts
 import net.aokaze.osulink.ui.components.OsuSpinner
 import net.aokaze.osulink.ui.components.ScrollableFill
 import net.aokaze.osulink.ui.components.carousel.AutoScrollPager
@@ -224,6 +226,11 @@ private fun RailCard(bms: BeatmapsetDto, onClick: () -> Unit) {
                         ),
                     ),
             )
+            MapModeCounts(
+                counts = GameModes.countsOf(bms.beatmaps),
+                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                contentColor = Color.White,
+            )
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -278,6 +285,11 @@ private fun DiscoverHero(bms: BeatmapsetDto, onClick: () -> Unit) {
                         listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
                     ),
                 ),
+        )
+        MapModeCounts(
+            counts = GameModes.countsOf(bms.beatmaps),
+            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
+            contentColor = Color.White,
         )
         Column(
             Modifier

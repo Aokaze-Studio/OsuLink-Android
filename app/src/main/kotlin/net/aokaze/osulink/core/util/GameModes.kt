@@ -7,6 +7,7 @@ package net.aokaze.osulink.core.util
 
 import androidx.annotation.DrawableRes
 import net.aokaze.osulink.R
+import net.aokaze.osulink.data.model.BeatmapDto
 
 object GameModes {
 
@@ -32,4 +33,7 @@ object GameModes {
 
     fun iconRes(raw: String?): Int =
         ALL.first { it.key == keyOf(raw) }.iconRes
+
+    fun countsOf(beatmaps: List<BeatmapDto>): Map<String, Int> =
+        beatmaps.groupingBy { keyOf(it.mode) }.eachCount()
 }

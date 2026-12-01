@@ -11,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,6 +64,7 @@ fun OsuTabs(
     val gap = 12.dp
     val tabPaddingX = 16.dp
     val tabPaddingY = 18.dp
+    val tabShape = RoundedCornerShape(12.dp)
     val gapPx = with(density) { gap.toPx() }
     val paddingXPx = with(density) { tabPaddingX.toPx() }
     val linePx = with(density) { 1.dp.toPx() }.roundToInt()
@@ -139,7 +138,6 @@ fun OsuTabs(
             ) {
                 tabs.forEachIndexed { index, label ->
                     val selected = index == selectedIndex
-                    val interactionSource = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
                             .onSizeChanged {
@@ -148,15 +146,11 @@ fun OsuTabs(
                                     ready = childWidths.all { w -> w > 0 }
                                 }
                             }
-                            .clip(RoundedCornerShape(50))
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = ripple(color = colorScheme.onSurface),
-                                onClick = {
-                                    Haptic.perform(context, Haptic.Selection)
-                                    onSelect(index)
-                                },
-                            )
+                            .clip(tabShape)
+                            .clickable {
+                                Haptic.perform(context, Haptic.Selection)
+                                onSelect(index)
+                            }
                             .padding(horizontal = tabPaddingX, vertical = tabPaddingY),
                     ) {
                         Text(

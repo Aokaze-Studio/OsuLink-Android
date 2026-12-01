@@ -118,7 +118,6 @@ class AppContainer(context: Context) {
         context.applicationContext,
         tokenStore,
         linkClient.deviceId,
-        linkClient,
     )
 }
 

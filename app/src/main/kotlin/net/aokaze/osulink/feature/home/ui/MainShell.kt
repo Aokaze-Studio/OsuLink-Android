@@ -43,9 +43,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.aokaze.osulink.R
 import net.aokaze.osulink.core.haptics.Haptic
+import net.aokaze.osulink.data.model.SkinDto
 import net.aokaze.osulink.feature.auth.AuthViewModel
 import net.aokaze.osulink.feature.maps.ui.MapsScreen
 import net.aokaze.osulink.feature.rankings.ui.RankingsScreen
+import net.aokaze.osulink.feature.search.SearchViewModel
 import net.aokaze.osulink.feature.search.ui.SearchMorphOverlay
 import net.aokaze.osulink.feature.search.ui.SearchScreen
 import net.aokaze.osulink.feature.settings.ui.SettingsScreen
@@ -62,8 +64,11 @@ fun MainShell(
     requestedPage: Int? = null,
     onRequestedPageHandled: () -> Unit = {},
     viewModel: AuthViewModel,
+    searchViewModel: SearchViewModel,
     onOpenProfile: (Int) -> Unit,
     onOpenBeatmapDetail: (Int) -> Unit,
+    onOpenSkinDetail: (SkinDto) -> Unit,
+    onOpenRailDetail: (String) -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenContributors: () -> Unit,
     onOpenDataSources: () -> Unit = {},
@@ -241,8 +246,10 @@ fun MainShell(
                 SearchScreen(
                     onClose = { closeSearch() },
                     onOpenBeatmapDetail = onOpenBeatmapDetail,
-                    onOpenPairing = onOpenPairing,
+                    onOpenSkinDetail = onOpenSkinDetail,
+                    onOpenRailDetail = onOpenRailDetail,
                     ready = searchSettled,
+                    viewModel = searchViewModel,
                 )
             }
         }

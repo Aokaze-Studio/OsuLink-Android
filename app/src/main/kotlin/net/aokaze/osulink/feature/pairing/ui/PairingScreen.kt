@@ -5,7 +5,6 @@
 
 package net.aokaze.osulink.feature.pairing.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,7 +58,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import net.aokaze.osulink.OsuLinkApp
 import net.aokaze.osulink.R
-import net.aokaze.osulink.core.util.isVpnActive
+import net.aokaze.osulink.core.theme.osuPink
 import net.aokaze.osulink.data.bridge.DiscoveredBridge
 import net.aokaze.osulink.data.bridge.PairedBridge
 import net.aokaze.osulink.ui.components.ConfirmDialog
@@ -101,12 +99,7 @@ fun PairingScreen(
     var notice by remember { mutableStateOf<PairingNotice?>(null) }
     val banner = rememberBannerQueue()
     var confirmUnpair by remember { mutableStateOf<PairedBridge?>(null) }
-    var showVpnWarning by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
-
-    LaunchedEffect(Unit) {
-        showVpnWarning = isVpnActive(context)
-    }
 
     DisposableEffect(Unit) {
         onDispose { linkClient.cancelPairing() }
@@ -275,14 +268,20 @@ fun PairingScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding),
-                    contentPadding = PaddingValues(start = 10.dp, top = 12.dp, end = 10.dp, bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     item {
-                        SectionLabel(stringResource(R.string.pairing_code_section))
+                        SectionLabel(
+                            stringResource(R.string.pairing_code_section),
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
                     }
                     item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             OutlinedTextField(
                                 value = code,
                                 onValueChange = { value ->
@@ -314,17 +313,34 @@ fun PairingScreen(
                         }
                     }
 
+                    item {
+                        HeaderDivider(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    }
+
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SectionLabel(stringResource(R.string.pairing_detected_section))
+                            Spacer(Modifier.weight(1f))
+                            if (devices.isEmpty()) {
+                                OsuSpinner(size = 14.dp, withBox = false)
+                            }
+                        }
+                    }
+
                     if (connectingCode) {
                         item {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f))
-                                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                    .padding(horizontal = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                OsuSpinner(size = 16.dp, withBox = false)
+                                OsuSpinner(size = 14.dp, withBox = false)
                                 Spacer(Modifier.width(10.dp))
                                 Text(
                                     stringResource(R.string.pairing_wait_desc),
@@ -346,11 +362,8 @@ fun PairingScreen(
                     }
 
                     item {
-                        SectionLabel(stringResource(R.string.pairing_detected_section))
-                    }
-                    item {
-                        DeviceListColumn(empty = detected.isEmpty()) {
-                            if (detected.isEmpty()) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            if (pairedBridges.isEmpty() && detected.isEmpty()) {
                                 EmptyDeviceCard(
                                     title = stringResource(
                                         if (scannedOnce) {
@@ -364,49 +377,67 @@ fun PairingScreen(
                                     } else {
                                         null
                                     },
-                                    loading = !scannedOnce,
-                                )
-                            } else {
-                                detected.forEach { bridge ->
-                                    val isThisConnecting = connectingDeviceId == bridge.deviceId
-                                    DetectedBridgeCard(
-                                        bridge = bridge,
-                                        loading = isThisConnecting,
-                                        enabled = !connecting,
-                                        onConnect = { connect(bridge) },
-                                        onCancel = if (isThisConnecting) {{ cancelPairing() }} else null,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    item {
-                        Spacer(Modifier.height(12.dp))
-                        SectionLabel(stringResource(R.string.pairing_current_section))
-                    }
-                    item {
-                        DeviceListColumn(empty = pairedBridges.isEmpty()) {
-                            if (pairedBridges.isEmpty()) {
-                                EmptyDeviceCard(
-                                    title = stringResource(R.string.pairing_none),
-                                    hint = null,
-                                    loading = false,
                                 )
                             }
                             pairedBridges.forEach { bridge ->
                                 val isActive = bridge.key == paired?.key
-                                SavedBridgeCard(
-                                    bridge = bridge,
-                                    active = isActive,
-
-                                    online = if (isActive) {
-                                        activeOnline
-                                    } else {
-                                        devices.any { it.deviceId == bridge.deviceId }
+                                val online = if (isActive) {
+                                    activeOnline
+                                } else {
+                                    devices.any { it.deviceId == bridge.deviceId }
+                                }
+                                BridgeDeviceRow(
+                                    name = bridge.name,
+                                    status = stringResource(
+                                        when {
+                                            isActive && online == false -> {
+                                                R.string.pairing_active_not_connected
+                                            }
+                                            isActive -> R.string.pairing_active_connected
+                                            online == true -> R.string.pairing_tap_to_use
+                                            else -> R.string.pairing_offline
+                                        },
+                                    ),
+                                    statusColor = when {
+                                        isActive && online == true -> osuPink(context)
+                                        isActive && online == false -> {
+                                            MaterialTheme.colorScheme.error
+                                        }
+                                        isActive -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        online == true -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                                     },
-                                    onSelect = { bridgeRepository.select(bridge) },
-                                    onRemove = { confirmUnpair = bridge },
+                                    version = bridge.version,
+                                    os = bridge.os,
+                                    waiting = connectingDeviceId == bridge.deviceId,
+                                    onClick = if (isActive) {
+                                        null
+                                    } else {
+                                        { bridgeRepository.select(bridge) }
+                                    },
+                                    onForget = { confirmUnpair = bridge },
+                                    onCancelWait = { cancelPairing() },
+                                )
+                            }
+                            detected.forEach { bridge ->
+                                val isThisConnecting = connectingDeviceId == bridge.deviceId
+                                BridgeDeviceRow(
+                                    name = bridge.name,
+                                    status = stringResource(R.string.pairing_tap_to_use),
+                                    statusColor = if (connecting) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        osuPink(context)
+                                    },
+                                    version = bridge.version,
+                                    os = bridge.os,
+                                    waiting = isThisConnecting,
+                                    onClick = { if (!connecting) connect(bridge) },
+                                    onCancelWait = if (isThisConnecting) {
+                                        { cancelPairing() }
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                         }
@@ -430,17 +461,4 @@ fun PairingScreen(
         )
     }
 
-    if (showVpnWarning) {
-        ConfirmDialog(
-            title = stringResource(R.string.vpn_warning_title),
-            text = stringResource(R.string.vpn_warning_body),
-            confirmLabel = stringResource(R.string.vpn_warning_close),
-            dismissLabel = stringResource(R.string.vpn_warning_close),
-            confirmColor = MaterialTheme.colorScheme.primary,
-            confirmContentColor = MaterialTheme.colorScheme.onPrimary,
-            showDismissButton = false,
-            onConfirm = { showVpnWarning = false },
-            onDismiss = { showVpnWarning = false },
-        )
-    }
 }

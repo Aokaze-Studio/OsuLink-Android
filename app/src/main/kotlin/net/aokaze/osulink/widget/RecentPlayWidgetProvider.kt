@@ -60,7 +60,7 @@ class RecentPlayWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun buildViews(
+    internal fun buildViews(
         context: Context,
         prefs: SharedPreferences,
         cover: Bitmap?,

@@ -247,37 +247,6 @@ class LinkClient(private val context: Context) {
         }.getOrDefault(false)
     }
 
-    suspend fun unpair(bridge: PairedBridge): Boolean = withContext(Dispatchers.IO) {
-        if (!bridge.hasLink || bridge.linkToken.isBlank()) return@withContext false
-        runCatching {
-            val (socket, _) = openTls(bridge.host, LINK_PORT, bridge.fingerprint)
-            socket.use {
-                it.soTimeout = READ_TIMEOUT_MS.toInt()
-                val writer = BufferedWriter(OutputStreamWriter(it.outputStream, Charsets.UTF_8))
-                val reader = BufferedReader(InputStreamReader(it.inputStream, Charsets.UTF_8))
-                send(writer, hello(bridge.deviceId, bridge.linkToken))
-                val helloPacket = readPacket(reader) ?: return@use false
-                if (helloPacket["type"]?.jsonPrimitive?.contentOrNull != "osulink.hello") {
-                    return@use false
-                }
-                val paired = helloPacket["body"]?.jsonObject
-                    ?.get("paired")?.jsonPrimitive?.booleanOrNull == true
-                if (!paired) return@use true
-
-                send(
-                    writer,
-                    buildJsonObject {
-                        put("type", "osulink.unpair")
-                        put("version", LINK_VERSION)
-                        put("body", buildJsonObject { put("deviceId", deviceId) })
-                    },
-                )
-                val result = readPacket(reader) ?: return@use false
-                result["type"]?.jsonPrimitive?.contentOrNull == "osulink.unpair.result"
-            }
-        }.getOrDefault(false)
-    }
-
     private fun hello(targetDeviceId: String, linkToken: String?): JsonObject =
         buildJsonObject {
             put("type", "osulink.hello")

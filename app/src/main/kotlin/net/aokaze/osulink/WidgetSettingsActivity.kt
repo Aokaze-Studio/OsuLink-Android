@@ -23,12 +23,12 @@ import net.aokaze.osulink.core.util.AppLanguage
 import net.aokaze.osulink.core.util.forCurrentLanguage
 import net.aokaze.osulink.core.util.forLanguage
 import net.aokaze.osulink.data.local.WidgetDataStore
-import net.aokaze.osulink.feature.settings.ui.WidgetKind
 import net.aokaze.osulink.feature.settings.ui.WidgetSettingsScreen
 import net.aokaze.osulink.widget.PpWidgetProvider
 import net.aokaze.osulink.widget.ProfileLargeWidgetProvider
 import net.aokaze.osulink.widget.RecentPlayWidgetProvider
 import net.aokaze.osulink.widget.StatsWidgetProvider
+import net.aokaze.osulink.widget.WidgetKind
 import net.aokaze.osulink.widget.WidgetMode
 
 class WidgetSettingsActivity : ComponentActivity() {

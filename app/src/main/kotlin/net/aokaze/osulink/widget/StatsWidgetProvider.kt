@@ -87,7 +87,7 @@ class StatsWidgetProvider : AppWidgetProvider() {
         }
     }
 
-    private fun readData(context: Context, prefs: SharedPreferences): StatsRenderer.Data {
+    internal fun readData(context: Context, prefs: SharedPreferences): StatsRenderer.Data {
         val globalRank = prefs.getString(WidgetDataStore.KEY_GLOBAL_RANK, null)
             ?.takeIf { it.isNotBlank() }
             ?: WidgetStrings.get(context, R.string.widget_rank_na)

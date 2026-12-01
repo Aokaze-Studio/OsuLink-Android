@@ -6,8 +6,6 @@
 package net.aokaze.osulink.core.navigation
 
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -19,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -34,8 +33,13 @@ import net.aokaze.UpdateFeatures.UpdateCheckViewModel
 import net.aokaze.UpdateFeatures.UpdatePopup
 import net.aokaze.osulink.feature.auth.AuthStatus
 import net.aokaze.osulink.feature.auth.AuthViewModel
+import net.aokaze.osulink.data.model.SkinDto
 import net.aokaze.osulink.feature.auth.ui.LoginScreen
 import net.aokaze.osulink.feature.beatmap.ui.BeatmapDetailScreen
+import net.aokaze.osulink.feature.search.DiscoverRail
+import net.aokaze.osulink.feature.search.SearchViewModel
+import net.aokaze.osulink.feature.search.ui.DiscoverRailScreen
+import net.aokaze.osulink.feature.search.ui.SkinDetailScreen
 import net.aokaze.osulink.feature.home.ui.MainShell
 import net.aokaze.osulink.feature.pairing.ui.PairingScreen
 import net.aokaze.osulink.feature.profile.ui.ProfileScreen
@@ -49,9 +53,12 @@ import net.aokaze.osulink.rememberClickGuard
 import net.aokaze.osulink.ui.components.BridgeStatusPill
 import net.aokaze.osulink.ui.components.OsuSpinner
 
+private const val NavDuration = 280
+
 @Composable
 fun OsuLinkNavHost(
     viewModel: AuthViewModel = viewModel(),
+    searchViewModel: SearchViewModel = viewModel(),
     updateViewModel: UpdateCheckViewModel = viewModel(),
     initialPage: Int = 0,
     requestedPage: Int? = null,
@@ -107,15 +114,39 @@ fun OsuLinkNavHost(
         onBeatmapHandled()
     }
 
-    Box {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
     NavHost(
         navController = navController,
 
         startDestination = AppRoutes.SPLASH,
-        enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(200)) },
-        exitTransition = { slideOutHorizontally(targetOffsetX = { -it / 3 }) + fadeOut(tween(200)) },
-        popEnterTransition = { slideInHorizontally(initialOffsetX = { -it / 3 }) + fadeIn(tween(200)) },
-        popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(200)) },
+        enterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(NavDuration),
+                initialOffsetX = { it },
+            )
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(NavDuration),
+                targetOffsetX = { -it / 3 },
+            )
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(NavDuration),
+                initialOffsetX = { -it / 3 },
+            )
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(NavDuration),
+                targetOffsetX = { it },
+            )
+        },
     ){
         composable(AppRoutes.SPLASH) {
             Box(
@@ -134,11 +165,18 @@ fun OsuLinkNavHost(
                 requestedPage = requestedPage,
                 onRequestedPageHandled = onPageHandled,
                 viewModel = viewModel,
+                searchViewModel = searchViewModel,
                 onOpenProfile = { userId ->
                     if (guard()) navController.navigate(AppRoutes.profile(userId))
                 },
                 onOpenBeatmapDetail = { beatmapsetId ->
                     if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                },
+                onOpenSkinDetail = { skin ->
+                    if (guard()) navController.navigate(AppRoutes.skinDetail(skin.slug))
+                },
+                onOpenRailDetail = { rail ->
+                    if (guard()) navController.navigate(AppRoutes.railDetail(rail))
                 },
                 onOpenLicenses = {
                     if (guard()) navController.navigate(AppRoutes.LICENSES)
@@ -178,6 +216,34 @@ fun OsuLinkNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenBeatmapDetail = { beatmapsetId ->
                     if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                },
+            )
+        }
+        composable(AppRoutes.railPattern()) { entry ->
+            val railName = entry.arguments?.getString(AppRoutes.RAIL_ARG).orEmpty()
+            val rail = DiscoverRail.entries.firstOrNull { it.name == railName }
+            if (rail != null) {
+                DiscoverRailScreen(
+                    rail = rail,
+                    onBack = { navController.popBackStack() },
+                    onOpenBeatmapDetail = { beatmapsetId ->
+                        if (guard()) navController.navigate(AppRoutes.beatmapDetail(beatmapsetId))
+                    },
+                    viewModel = searchViewModel,
+                )
+            }
+        }
+        composable(AppRoutes.skinPattern()) { entry ->
+            val slug = entry.arguments?.getString(AppRoutes.SKIN_ARG).orEmpty()
+            val searchState by searchViewModel.state.collectAsStateWithLifecycle()
+            val skin = remember(slug, searchState.skins) {
+                searchState.skins.firstOrNull { it.slug == slug } ?: SkinDto(slug = slug)
+            }
+            SkinDetailScreen(
+                skin = skin,
+                onBack = { navController.popBackStack() },
+                onOpenPairing = {
+                    if (guard()) navController.navigate(AppRoutes.PAIRING)
                 },
             )
         }

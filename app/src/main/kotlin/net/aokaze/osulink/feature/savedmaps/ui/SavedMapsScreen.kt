@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import net.aokaze.osulink.R
 import net.aokaze.osulink.data.local.BookmarkStore
 import net.aokaze.osulink.ui.components.HeaderDivider
+import net.aokaze.osulink.ui.components.MapModeCounts
 import net.aokaze.osulink.ui.components.OsuPullToRefresh
 import net.aokaze.osulink.ui.components.ScreenTitle
 
@@ -206,6 +207,11 @@ private fun BookmarkCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+
+        if (bookmark.modeCounts.isNotEmpty()) {
+            Spacer(modifier = Modifier.width(10.dp))
+            MapModeCounts(counts = bookmark.modeCounts)
         }
     }
 }

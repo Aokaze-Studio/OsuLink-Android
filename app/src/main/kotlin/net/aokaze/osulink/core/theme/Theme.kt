@@ -5,12 +5,18 @@
 
 package net.aokaze.osulink.core.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+val OsuRippleColor: Color = Color.White
 
 @Composable
 fun OsuLinkTheme(content: @Composable () -> Unit) {
@@ -42,6 +48,10 @@ fun OsuLinkTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = colorScheme,
         typography = AppTypography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalIndication provides ripple(color = OsuRippleColor),
+            content = content,
+        )
+    }
 }

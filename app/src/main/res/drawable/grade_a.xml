@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="32dp"
     android:height="16dp"
     android:viewportWidth="32"
     android:viewportHeight="16">
-    <path
-        android:fillColor="#7CCE14"
-        android:pathData="M8 0 H24 A8 8 0 0 1 32 8 A8 8 0 0 1 24 16 H8 A8 8 0 0 1 0 8 A8 8 0 0 1 8 0 Z" />
-    <path
-        android:fillColor="#275227"
-        android:pathData="M18.5418 5.49208C18.0138 4.47208 17.4018 3.75208 15.9978 3.75208C14.5938 3.75208 13.9698 4.47208 13.4538 5.49208L10.0938 12.0801H11.9298L12.9738 10.0521H19.0218L20.0658 12.0801H21.9138L18.5418 5.49208ZM18.2298 8.52808H13.7538L15.1458 5.84008C15.3258 5.49208 15.5538 5.27608 15.9978 5.27608C16.4418 5.27608 16.6698 5.49208 16.8498 5.84008L18.2298 8.52808Z" />
+        <path
+            android:pathData="M8,0 H24 A8,8 0 0 1 32,8 V8 A8,8 0 0 1 24,16 H8 A8,8 0 0 1 0,8 V8 A8,8 0 0 1 8,0 Z"
+            android:fillColor="#FF7CCE14" />
+        <group>
+            <clip-path android:pathData="M8,0 H24 A8,8 0 0 1 32,8 V8 A8,8 0 0 1 24,16 H8 A8,8 0 0 1 0,8 V8 A8,8 0 0 1 8,0 Z" />
+            <path
+                android:pathData="M16 -9L33.3205 21H-1.32051L16 -9Z"
+                android:fillColor="#FF88DA20" />
+            <path
+                android:pathData="M27.5 3L33.9952 14.25H21.0048L27.5 3Z"
+                android:fillColor="#FF72C904" />
+            <path
+                android:pathData="M7.5 -2L11.3971 4.75H3.60289L7.5 -2Z"
+                android:fillColor="#FF69BB00" />
+            <path
+                android:pathData="M9.5 13L13.3971 19.75H5.60289L9.5 13Z"
+                android:fillColor="#FF69BB00" />
+        </group>
+        <path
+            android:pathData="M18.5418 5.49208C18.0138 4.47208 17.4018 3.75208 15.9978 3.75208C14.5938 3.75208 13.9698 4.47208 13.4538 5.49208L10.0938 12.0801H11.9298L12.9738 10.0521H19.0218L20.0658 12.0801H21.9138L18.5418 5.49208ZM18.2298 8.52808H13.7538L15.1458 5.84008C15.3258 5.49208 15.5538 5.27608 15.9978 5.27608C16.4418 5.27608 16.6698 5.49208 16.8498 5.84008L18.2298 8.52808Z"
+            android:fillColor="#FF275227" />
 </vector>

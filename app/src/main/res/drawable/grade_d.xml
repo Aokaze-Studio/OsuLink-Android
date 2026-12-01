@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="32dp"
     android:height="16dp"
     android:viewportWidth="32"
     android:viewportHeight="16">
-    <path
-        android:fillColor="#FF5A5A"
-        android:pathData="M8 0 H24 A8 8 0 0 1 32 8 A8 8 0 0 1 24 16 H8 A8 8 0 0 1 0 8 A8 8 0 0 1 8 0 Z" />
-    <path
-        android:fillColor="#512525"
-        android:pathData="M10.8384 12.0801H17.5824C20.5224 12.0801 21.5304 10.6761 21.5304 7.97608C21.5304 5.27608 20.5224 3.87208 17.5824 3.87208H10.8384V12.0801ZM19.7784 7.97608C19.7784 9.54808 19.5384 10.4001 17.5824 10.4001H12.5544V5.54008H17.5824C19.5384 5.54008 19.7784 6.40408 19.7784 7.97608Z" />
+        <path
+            android:pathData="M8,0 H24 A8,8 0 0 1 32,8 V8 A8,8 0 0 1 24,16 H8 A8,8 0 0 1 0,8 V8 A8,8 0 0 1 8,0 Z"
+            android:fillColor="#FFE95353" />
+        <group>
+            <clip-path android:pathData="M8,0 H24 A8,8 0 0 1 32,8 V8 A8,8 0 0 1 24,16 H8 A8,8 0 0 1 0,8 V8 A8,8 0 0 1 8,0 Z" />
+            <path
+                android:pathData="M16 -9L33.3205 21H-1.32051L16 -9Z"
+                android:fillColor="#FFFF5A5A" />
+            <path
+                android:pathData="M27.5 3L33.9952 14.25H21.0048L27.5 3Z"
+                android:fillColor="#FFDE4949" />
+            <path
+                android:pathData="M7.5 -2L11.3971 4.75H3.60289L7.5 -2Z"
+                android:fillColor="#FFD63D3D" />
+            <path
+                android:pathData="M9.5 13L13.3971 19.75H5.60289L9.5 13Z"
+                android:fillColor="#FFD63D3D" />
+        </group>
+        <path
+            android:pathData="M10.8384 12.0801H17.5824C20.5224 12.0801 21.5304 10.6761 21.5304 7.97608C21.5304 5.27608 20.5224 3.87208 17.5824 3.87208H10.8384V12.0801ZM19.7784 7.97608C19.7784 9.54808 19.5384 10.4001 17.5824 10.4001H12.5544V5.54008H17.5824C19.5384 5.54008 19.7784 6.40408 19.7784 7.97608Z"
+            android:fillColor="#FF512525" />
 </vector>

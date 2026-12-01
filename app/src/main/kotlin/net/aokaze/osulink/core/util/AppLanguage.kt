@@ -9,33 +9,55 @@ import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.res.Resources
+import android.content.res.Configuration
 import android.os.Build
+import android.os.LocaleList
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 object AppLanguage {
     const val SYSTEM = "system"
     const val SOURCE_TAG = "id"
-    private val FALLBACK_TAGS = listOf(SOURCE_TAG, "en-US", "ja")
 
-    @Volatile
-    private var available: List<String> = FALLBACK_TAGS
-    val availableTags: List<String> get() = available
+    val availableTags: List<String> = listOf(
+        SOURCE_TAG,
+        "en-US",
+        "ja-JP",
+        "ko-KR",
+        "zh-CN",
+        "zh-TW",
+        "ar-SA",
+        "de-DE",
+        "fil-PH",
+        "ms-MY",
+        "ru-RU",
+        "th-TH",
+        "tr-TR",
+    )
+
     fun normalizeTag(raw: String?): String {
         val lower = raw?.trim()?.lowercase()
         if (lower.isNullOrEmpty() || lower == SYSTEM) return SYSTEM
         val mapped = when (lower) {
             "in", "ind", "id-id" -> SOURCE_TAG
-            "jp", "ja-jp" -> "ja"
+            "jp", "ja", "ja-jp" -> "ja-JP"
             "en", "en-us", "en-gb" -> "en-US"
+            "ko", "ko-kr" -> "ko-KR"
+            "zh", "zh-cn", "zh-hans" -> "zh-CN"
+            "zh-tw", "zh-hant" -> "zh-TW"
+            "ar", "ar-sa" -> "ar-SA"
+            "de", "de-de" -> "de-DE"
+            "fil", "fil-ph", "tl" -> "fil-PH"
+            "ms", "ms-my" -> "ms-MY"
+            "ru", "ru-ru" -> "ru-RU"
+            "th", "th-th" -> "th-TH"
+            "tr", "tr-tr" -> "tr-TR"
             else -> lower
         }
-        available.firstOrNull { it.equals(mapped, ignoreCase = true) }?.let { return it }
-        val lang = mapped.substringBefore('-')
-        return available.firstOrNull { it.substringBefore('-').equals(lang, ignoreCase = true) }
+        availableTags.firstOrNull { it.equals(mapped, ignoreCase = true) }?.let { return it }
+        val language = mapped.substringBefore('-')
+        return availableTags.firstOrNull { it.substringBefore('-').equals(language, ignoreCase = true) }
             ?: SYSTEM
     }
 
@@ -46,170 +68,99 @@ object AppLanguage {
 
     @Volatile
     private var prefs: android.content.SharedPreferences? = null
+
     @Volatile
     private var appContext: Context? = null
 
     fun init(context: Context) {
         appContext = context.applicationContext
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        available = readAvailableTags(context.applicationContext)
-        val raw = prefs?.getString(KEY_TAG, SYSTEM)
-        _tag.value = normalizeTag(raw)
-    }
-    fun ensureInit(context: Context) {
-        if (prefs == null) init(context)
+        val stored = normalizeTag(prefs?.getString(KEY_TAG, SYSTEM))
+        val fromSystem = perAppLanguageTag(context)
+        val tag = normalizeTag(fromSystem ?: stored)
+        _tag.value = tag
+        if (fromSystem != null && stored != tag) {
+            prefs?.edit()?.putString(KEY_TAG, tag)?.apply()
+        }
+        applyLocale(tag)
     }
 
-    private fun readAvailableTags(context: Context): List<String> {
-        val fromIndex = runCatching {
-            context.assets.open("locale/index.txt").bufferedReader().use { reader ->
-                reader.readLines().map { it.trim() }.filter { it.isNotEmpty() }
-            }
-        }.getOrNull()
-        if (fromIndex.isNullOrEmpty()) return FALLBACK_TAGS
-        return fromIndex.distinct()
+    fun ensureInit(context: Context) {
+        if (prefs == null) init(context)
     }
 
     fun select(tag: String) {
         val normalized = normalizeTag(tag)
         prefs?.edit()?.putString(KEY_TAG, normalized)?.apply()
+        applyLocale(normalized)
         if (normalized != _tag.value) {
             _tag.value = normalized
-            appContext?.let { ctx ->
+            appContext?.let { context ->
                 runCatching {
-                    net.aokaze.osulink.data.local.WidgetDataStore.updateAllWidgets(ctx)
+                    net.aokaze.osulink.data.local.WidgetDataStore.updateAllWidgets(context)
                 }
             }
         }
+    }
+
+    private fun applyLocale(tag: String) {
+        val context = appContext ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val manager = context.getSystemService(LocaleManager::class.java)
+            manager?.applicationLocales = if (tag == SYSTEM) {
+                LocaleList.getEmptyLocaleList()
+            } else {
+                LocaleList.forLanguageTags(tag)
+            }
+        }
+        val locale = if (tag == SYSTEM) {
+            firstLocale(context.resources.configuration.locales)
+        } else {
+            Locale.forLanguageTag(tag)
+        }
+        if (locale != null) Locale.setDefault(locale)
+    }
+
+    private fun perAppLanguageTag(context: Context): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val locales = context.getSystemService(LocaleManager::class.java)?.applicationLocales
+        return firstLocale(locales)?.toLanguageTag()
+    }
+
+    private fun firstLocale(locales: LocaleList?): Locale? {
+        if (locales == null || locales.isEmpty) return null
+        return locales[0]
     }
 }
 
 fun Context.forLanguage(tag: String): Context {
-    val effectiveTag = if (tag == AppLanguage.SYSTEM) systemLocaleTag(this) ?: AppLanguage.SYSTEM else tag
+    val effectiveTag = AppLanguage.normalizeTag(tag)
     if (effectiveTag == AppLanguage.SYSTEM) return this
-    val base = applicationContext
-    return object : ContextWrapper(this) {
-        private val localized = AppStrings.getResources(base, effectiveTag)
-        override fun getResources(): Resources = localized
-    }
+    val locale = Locale.forLanguageTag(effectiveTag)
+    val configuration = Configuration(resources.configuration)
+    configuration.setLocale(locale)
+    configuration.setLocales(LocaleList(locale))
+    return createConfigurationContext(configuration)
 }
 
 fun Context.forCurrentLanguage(): Context {
-    val base = this
-    return object : ContextWrapper(base) {
-        private val localized by lazy { AppStrings.dynamicResources(base) }
-        override fun getResources(): Resources = localized
-    }
-}
-
-internal object AppStrings {
-
-    private val tables = ConcurrentHashMap<String, Map<String, String>>()
-    private val resources = ConcurrentHashMap<String, Resources>()
-
-    fun getResources(context: Context, tag: String): Resources =
-        resources.getOrPut(tag) {
-            val base = context.resources
-            val table = tables.getOrPut(tag) { parse(context, tag) }
-            object : Resources(base.assets, base.displayMetrics, base.configuration) {
-                override fun getString(id: Int): String {
-                    val template = table[getResourceEntryName(id)]
-                    return template ?: base.getString(id)
-                }
-
-                override fun getString(id: Int, vararg formatArgs: Any): String {
-                    val template = table[getResourceEntryName(id)]
-                    return if (template != null) {
-                        if (formatArgs.isEmpty()) template
-                        else String.format(Locale.getDefault(), template, *formatArgs)
-                    } else {
-                        base.getString(id, *formatArgs)
-                    }
-                }
-
-                override fun getText(id: Int): CharSequence {
-                    val template = table[getResourceEntryName(id)]
-                    return template ?: base.getText(id)
-                }
-            }
-        }
-
-    fun dynamicResources(context: Context): Resources {
-        val fallback = context.resources
-        return object : Resources(fallback.assets, fallback.displayMetrics, fallback.configuration) {
-            override fun getString(id: Int): String {
-                val template = lookup(id)
-                return template ?: fallback.getString(id)
-            }
-
-            override fun getString(id: Int, vararg formatArgs: Any): String {
-                val template = lookup(id)
-                return if (template != null) {
-                    if (formatArgs.isEmpty()) template
-                    else String.format(Locale.getDefault(), template, *formatArgs)
-                } else {
-                    fallback.getString(id, *formatArgs)
-                }
-            }
-
-            override fun getText(id: Int): CharSequence {
-                val template = lookup(id)
-                return template ?: fallback.getText(id)
-            }
-
-            private fun lookup(id: Int): String? {
-                val tag = AppLanguage.tag.value
-                val effectiveTag = if (tag == AppLanguage.SYSTEM) systemLocaleTag(context) ?: AppLanguage.SYSTEM else tag
-                if (effectiveTag == AppLanguage.SYSTEM) return null
-                val name = runCatching { getResourceEntryName(id) }.getOrNull()
-                    ?: return null
-                val table = tables.getOrPut(effectiveTag) { parse(context, effectiveTag) }
-                return table[name]
-            }
-        }
-    }
-
-    private fun parse(context: Context, tag: String): Map<String, String> {
-        val result = HashMap<String, String>()
-        runCatching {
-            val text = context.assets.open("locale/$tag.xml").bufferedReader()
-                .use { it.readText() }
-            val pattern = Regex("<string\\s+name=\"([^\"]+)\">(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
-            for (m in pattern.findAll(text)) {
-                result[m.groupValues[1]] = unescape(m.groupValues[2])
-            }
-        }
-        return result
-    }
-
-    private fun unescape(raw: String): String {
-        var s = raw
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", "\"")
-            .replace("&apos;", "'")
-
-        s = s.replace("\\\\", "\u0000")
-        s = s.replace("\\n", "\n")
-        s = s.replace("\\t", "\t")
-        s = s.replace("\\'", "'")
-        s = s.replace("\\\"", "\"")
-        return s.replace("\u0000", "\\")
-    }
+    AppLanguage.ensureInit(this)
+    return forLanguage(AppLanguage.tag.value)
 }
 
 fun systemLocaleTag(context: Context): String? {
     val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val lm = context.getSystemService(LocaleManager::class.java)
-        val locales = lm?.applicationLocales
+        val manager = context.getSystemService(LocaleManager::class.java)
+        val locales = manager?.applicationLocales
         if (locales != null && !locales.isEmpty) {
             locales[0]
         } else {
-            context.resources.configuration.locales[0]
+            val systemLocales = context.resources.configuration.locales
+            if (systemLocales.isEmpty) null else systemLocales[0]
         }
     } else {
-        context.resources.configuration.locales[0]
+        val systemLocales = context.resources.configuration.locales
+        if (systemLocales.isEmpty) null else systemLocales[0]
     } ?: return null
 
     val exact = AppLanguage.availableTags.firstOrNull {

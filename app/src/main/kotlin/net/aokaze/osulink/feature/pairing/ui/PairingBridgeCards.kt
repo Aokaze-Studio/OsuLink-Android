@@ -27,22 +27,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.aokaze.osulink.R
-import net.aokaze.osulink.core.theme.osuPink
-import net.aokaze.osulink.data.bridge.DiscoveredBridge
-import net.aokaze.osulink.data.bridge.PairedBridge
 import net.aokaze.osulink.ui.components.OsuSpinner
 import net.aokaze.osulink.ui.components.trianglesLine
 
@@ -92,49 +87,46 @@ internal fun BridgeConnectButton(
 }
 
 @Composable
-internal fun DetectedBridgeCard(
-    bridge: DiscoveredBridge,
-    loading: Boolean,
-    enabled: Boolean,
-    onConnect: () -> Unit,
-    onCancel: (() -> Unit)? = null,
+internal fun BridgeDeviceRow(
+    name: String,
+    status: String,
+    statusColor: Color,
+    version: String,
+    os: String,
+    waiting: Boolean,
+    onClick: (() -> Unit)?,
+    onForget: (() -> Unit)? = null,
+    onCancelWait: (() -> Unit)? = null,
 ) {
-    val context = LocalContext.current
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = onClick != null) { onClick?.invoke() }
+                .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DeviceIcon(os = bridge.os)
-            Spacer(Modifier.width(12.dp))
+            DeviceIcon(os = os)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    bridge.name,
+                    name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    stringResource(
-                        if (loading) R.string.pairing_waiting else R.string.pairing_detected_ready,
-                    ),
+                    status,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (loading) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        osuPink(context)
-                    },
+                    color = statusColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (bridge.version.isNotBlank()) {
+                if (version.isNotBlank()) {
                     Text(
-                        "ver. ${bridge.version}",
+                        "ver. $version",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -142,118 +134,45 @@ internal fun DetectedBridgeCard(
                     )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            BridgeConnectButton(
-                label = stringResource(R.string.pairing_connect),
-                loading = loading,
-                enabled = enabled,
-                onClick = onConnect,
-            )
-            if (loading && onCancel != null) {
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    stringResource(R.string.pairing_cancel),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = osuPink(context),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onCancel() }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun SavedBridgeCard(
-    bridge: PairedBridge,
-    active: Boolean,
-    online: Boolean?,
-    onSelect: () -> Unit,
-    onRemove: () -> Unit,
-) {
-    val context = LocalContext.current
-    val colorScheme = MaterialTheme.colorScheme
-    val accent = osuPink(context)
-    val statusColor = when {
-        active && online == true -> accent
-        active && online == false -> colorScheme.error
-        active -> colorScheme.onSurfaceVariant
-        online == true -> colorScheme.primary
-        else -> colorScheme.onSurfaceVariant
-    }
-
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = if (active) {
-            accent.copy(alpha = 0.10f)
-        } else {
-            colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = !active, onClick = onSelect),
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DeviceIcon(os = bridge.os)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    bridge.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!active) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(statusColor),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    Text(
-                        stringResource(
-                            when {
-                                active && online == true -> R.string.pairing_active_connected
-                                active && online == false -> R.string.pairing_active_not_connected
-                                active -> R.string.pairing_active
-                                online == true -> R.string.pairing_tap_to_use
-                                else -> R.string.pairing_offline
-                            },
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (active) accent else colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (bridge.version.isNotBlank()) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        "ver. ${bridge.version}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Spacer(Modifier.width(4.dp))
-            TextButton(onClick = onRemove) {
+            if (onForget != null) {
+                Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.pairing_remove),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onForget)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                 )
+            }
+        }
+        if (waiting) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 70.dp, end = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OsuSpinner(size = 14.dp, withBox = false)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(R.string.pairing_waiting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                if (onCancelWait != null) {
+                    Text(
+                        stringResource(R.string.pairing_cancel),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onCancelWait)
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                }
             }
         }
     }

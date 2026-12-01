@@ -41,52 +41,51 @@ data class MedalDisplay(
     val achievedAt: String? = null,
 )
 
+@Serializable
+private data class MedalGrouping(
+    val id: String = "",
+    val category: String = "",
+    val map: String = "All-Medal.json",
+)
+
 object MedalService {
+    private const val INDEX_PATH = "medals/Medals.json"
+
     private val json = Json { ignoreUnknownKeys = true }
     private val medalsBySlug = LinkedHashMap<String, MedalData>()
     private val medalsByGrouping = LinkedHashMap<String, List<MedalData>>()
+    private var groupings: List<MedalGrouping> = emptyList()
     private var initialized = false
-    private val medalFolders = listOf(
-        "Beatmap Packs",
-        "Beatmap Challenge Packs",
-        "Beatmap Spotlights",
-        "Hush-Hush",
-        "Hush-Hush (Expert)",
-        "Mod Introduction",
-        "Skill & Dedication",
-    )
 
     fun init(context: Context) {
         if (initialized) return
         synchronized(this) {
             if (initialized) return
-            for (folder in medalFolders) {
-                loadJson(context, folder)
+            groupings = loadIndex(context)
+            for (grouping in groupings) {
+                loadJson(context, grouping)
             }
             initialized = true
         }
         MedalAssets.preloadAll(context, medalsBySlug.values.map { it.localAssetPath })
     }
 
-    private fun loadJson(context: Context, folder: String) {
-        val path = "medals/$folder/All-Medal.json"
-        val raw = try {
+    private fun loadIndex(context: Context): List<MedalGrouping> = runCatching {
+        val raw = context.assets.open(INDEX_PATH).bufferedReader().use { it.readText() }
+        json.decodeFromString<List<MedalGrouping>>(raw)
+    }.getOrDefault(emptyList())
+
+    private fun loadJson(context: Context, grouping: MedalGrouping) {
+        val path = "medals/${grouping.category}/${grouping.map}"
+        val raw = runCatching {
             context.assets.open(path).bufferedReader().use { it.readText() }
-        } catch (e: Exception) {
-            return
-        }
-        val list = try {
+        }.getOrNull() ?: return
+        val list = runCatching {
             json.decodeFromString<List<MedalData>>(raw)
-        } catch (e: Exception) {
-            android.util.Log.d("MedalService", "JSON parse error in $path: $e")
-            return
-        }
+        }.getOrNull() ?: return
+        medalsByGrouping[grouping.category] = list
         for (m in list) {
             medalsBySlug[m.slug] = m
-            if (!medalsByGrouping.containsKey(folder)) {
-                medalsByGrouping[folder] = emptyList()
-            }
-            medalsByGrouping[folder] = medalsByGrouping[folder]!! + m
         }
     }
 
@@ -102,9 +101,9 @@ object MedalService {
         achievedIds: Set<Int>,
         achievedSlugs: Set<String>,
         achievedAtById: Map<Int, String>,
-    ): List<Pair<String, List<MedalDisplay>>> = medalFolders.mapNotNull { folder ->
-        val medals = medalsByGrouping[folder] ?: return@mapNotNull null
-        folder to medals.map { m ->
+    ): List<Pair<String, List<MedalDisplay>>> = groupings.mapNotNull { grouping ->
+        val medals = medalsByGrouping[grouping.category] ?: return@mapNotNull null
+        grouping.category to medals.map { m ->
             val achieved = (m.achievementIdInt?.let { achievedIds.contains(it) } == true) ||
                 (m.slug.isNotEmpty() && achievedSlugs.contains(m.slug))
             MedalDisplay(

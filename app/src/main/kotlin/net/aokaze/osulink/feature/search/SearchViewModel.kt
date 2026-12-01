@@ -58,9 +58,6 @@ data class SearchUiState(
     val skinsLoading: Boolean = false,
     val skinsError: String? = null,
     val skinQuery: String = "",
-
-    val selectedSkin: SkinDto? = null,
-    val skinDetailOpen: Boolean = false,
 )
 
 class SearchViewModel(application: Application) : BaseViewModel(application) {
@@ -72,14 +69,6 @@ class SearchViewModel(application: Application) : BaseViewModel(application) {
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
     private var searchJob: Job? = null
-
-    fun openSkin(skin: SkinDto) {
-        _state.value = _state.value.copy(selectedSkin = skin, skinDetailOpen = true)
-    }
-
-    fun closeSkin() {
-        _state.value = _state.value.copy(skinDetailOpen = false)
-    }
 
     fun loadMore(rail: DiscoverRail) {
         val current = _state.value

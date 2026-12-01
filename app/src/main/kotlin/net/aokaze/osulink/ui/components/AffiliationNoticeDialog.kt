@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.aokaze.osulink.R
-import net.aokaze.osulink.core.util.findActivity
 import net.aokaze.osulink.data.local.ConsentStore
 
 @Composable
@@ -38,20 +37,17 @@ fun AffiliationNoticeDialog() {
         title = stringResource(R.string.agreement_title),
         text = stringResource(R.string.agreement_body),
         confirmLabel = stringResource(R.string.agreement_accept),
-        dismissLabel = stringResource(R.string.agreement_decline),
+        dismissLabel = stringResource(R.string.common_close),
         confirmColor = MaterialTheme.colorScheme.primary,
         confirmContentColor = MaterialTheme.colorScheme.onPrimary,
         dismissOnClickOutside = false,
         dismissOnBackPress = false,
+        showDismissButton = false,
         onConfirm = {
             if (dontShowAgain) ConsentStore.acknowledgeNotice(context)
             visible = false
         },
-        onDismiss = {
-            if (dontShowAgain) ConsentStore.acknowledgeNotice(context)
-            visible = false
-            context.findActivity()?.finish()
-        },
+        onDismiss = { visible = false },
         extraContent = {
             Row(
                 modifier = Modifier

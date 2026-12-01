@@ -33,7 +33,6 @@ class BridgeRepository(
     context: Context,
     @Suppress("UNUSED_PARAMETER") tokenStore: TokenStore,
     private val deviceId: String = "",
-    private val linkClient: LinkClient? = null,
 ) {
     private val pairingStore = PairingStore(context)
     private val _pairings = MutableStateFlow(pairingStore.all())
@@ -79,8 +78,6 @@ class BridgeRepository(
         pairingStore.remove(bridge.key)
         refreshPairings()
         refreshStatusNow()
-
-        monitorScope.launch { runCatching { linkClient?.unpair(bridge) } }
     }
 
     fun unpair() {

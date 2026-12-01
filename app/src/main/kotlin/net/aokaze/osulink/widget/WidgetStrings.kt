@@ -8,7 +8,7 @@ package net.aokaze.osulink.widget
 import android.content.Context
 import android.content.res.Resources
 import net.aokaze.osulink.core.util.AppLanguage
-import net.aokaze.osulink.core.util.AppStrings
+import net.aokaze.osulink.core.util.forLanguage
 import net.aokaze.osulink.core.util.systemLocaleTag
 
 object WidgetStrings {
@@ -27,7 +27,6 @@ object WidgetStrings {
     }
 
     private fun localizedResources(context: Context): Resources? {
-
         AppLanguage.ensureInit(context)
         val selected = AppLanguage.tag.value
         val tag = if (selected == AppLanguage.SYSTEM) {
@@ -35,6 +34,6 @@ object WidgetStrings {
         } else {
             selected
         }
-        return AppStrings.getResources(context.applicationContext, tag)
+        return context.applicationContext.forLanguage(tag).resources
     }
 }

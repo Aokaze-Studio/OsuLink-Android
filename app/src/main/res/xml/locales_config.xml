@@ -6,5 +6,15 @@
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="id" />
     <locale android:name="en-US" />
-    <locale android:name="ja" />
+    <locale android:name="ja-JP" />
+    <locale android:name="ko-KR" />
+    <locale android:name="zh-CN" />
+    <locale android:name="zh-TW" />
+    <locale android:name="ar-SA" />
+    <locale android:name="de-DE" />
+    <locale android:name="fil-PH" />
+    <locale android:name="ms-MY" />
+    <locale android:name="ru-RU" />
+    <locale android:name="th-TH" />
+    <locale android:name="tr-TR" />
 </locale-config>

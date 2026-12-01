@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 import net.aokaze.osulink.R
 import net.aokaze.osulink.core.haptics.Haptic
 import net.aokaze.osulink.core.theme.OsuColors
+import net.aokaze.osulink.core.util.GameModes
 import net.aokaze.osulink.data.local.BookmarkStore
 import net.aokaze.osulink.feature.beatmap.BeatmapDetailViewModel
 import net.aokaze.osulink.feature.beatmap.BridgePhase
@@ -256,6 +257,7 @@ fun BeatmapDetailScreen(
                     artist = bms.artist,
                     creator = bms.creator ?: "",
                     coverUrl = bms.covers?.cover2x ?: bms.covers?.cover ?: "",
+                    modeCounts = GameModes.countsOf(bms.beatmaps),
                 )
                 bookmarked = now
                 banner.show(

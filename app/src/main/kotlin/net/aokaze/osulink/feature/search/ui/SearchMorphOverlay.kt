@@ -91,6 +91,8 @@ fun SearchMorphOverlay(
                     val centerY = fabCenter.y + (screenH / 2f - fabCenter.y) * move
                     val diameter = fabDiameter + (coverDiameter - fabDiameter) * grow
                     val scale = diameter / baseSide
+
+                    alpha = if (progress >= SETTLED_PROGRESS) 0f else 1f
                     scaleX = scale
                     scaleY = scale
                     translationX = centerX - screenW / 2f

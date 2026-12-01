@@ -24,6 +24,7 @@ object BookmarkStore {
         val artist: String,
         val creator: String,
         val coverUrl: String,
+        val modeCounts: Map<String, Int> = emptyMap(),
         val savedAt: Long = System.currentTimeMillis(),
     )
 
@@ -39,7 +40,14 @@ object BookmarkStore {
     fun isBookmarked(beatmapsetId: Int): Boolean =
         _bookmarks.value.any { it.beatmapsetId == beatmapsetId }
 
-    suspend fun toggle(beatmapsetId: Int, title: String, artist: String, creator: String, coverUrl: String): Boolean {
+    suspend fun toggle(
+        beatmapsetId: Int,
+        title: String,
+        artist: String,
+        creator: String,
+        coverUrl: String,
+        modeCounts: Map<String, Int> = emptyMap(),
+    ): Boolean {
         return withContext(Dispatchers.IO) {
             val current = _bookmarks.value.toMutableList()
             val existing = current.indexOfFirst { it.beatmapsetId == beatmapsetId }
@@ -49,7 +57,17 @@ object BookmarkStore {
                 save(current)
                 false
             } else {
-                current.add(0, Bookmark(beatmapsetId, title, artist, creator, coverUrl))
+                current.add(
+                    0,
+                    Bookmark(
+                        beatmapsetId = beatmapsetId,
+                        title = title,
+                        artist = artist,
+                        creator = creator,
+                        coverUrl = coverUrl,
+                        modeCounts = modeCounts,
+                    ),
+                )
                 _bookmarks.update { current }
                 save(current)
                 true
@@ -89,6 +107,15 @@ object BookmarkStore {
                         artist = obj.optString("artist", ""),
                         creator = obj.optString("creator", ""),
                         coverUrl = obj.optString("cover", ""),
+                        modeCounts = obj.optJSONObject("modes")?.let { modes ->
+                            val counts = mutableMapOf<String, Int>()
+                            val keys = modes.keys()
+                            while (keys.hasNext()) {
+                                val key = keys.next()
+                                counts[key] = modes.optInt(key)
+                            }
+                            counts
+                        } ?: emptyMap(),
                         savedAt = obj.optLong("savedAt", 0L),
                     ),
                 )
@@ -111,6 +138,14 @@ object BookmarkStore {
                         put("artist", b.artist)
                         put("creator", b.creator)
                         put("cover", b.coverUrl)
+                        if (b.modeCounts.isNotEmpty()) {
+                            put(
+                                "modes",
+                                JSONObject().apply {
+                                    b.modeCounts.forEach { (mode, count) -> put(mode, count) }
+                                },
+                            )
+                        }
                         put("savedAt", b.savedAt)
                     },
                 )
