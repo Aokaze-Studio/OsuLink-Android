@@ -270,7 +270,6 @@
     <string name="settings_language_desc">Pilih bahasa aplikasi</string>
     <string name="settings_language_system">Bawaan Sistem</string>
     <string name="settings_language_restart">Perubahan bahasa berlaku langsung — tanpa perlu restart aplikasi</string>
-
     <string name="settings_pairing_section">Koneksi</string>
     <string name="settings_pairing_title">Hubungkan ke OsuLink Bridge</string>
     <string name="settings_pairing_desc">Hubungkan ke OsuLink Bridge di Wi-Fi yang sama</string>
@@ -604,13 +603,11 @@
     <string name="rankings_row_stats_format">%1$s  |  #%2$s</string>
     <string name="pp_value_format">%1$d PP</string>
     <string name="maps_star_format">★%1$.1f</string>
-
     <string name="beatmap_pause">Jeda</string>
     <string name="beatmap_saved">Tersimpan</string>
     <string name="beatmap_bridge_not_paired">Belum terhubung ke OsuLink Bridge</string>
     <string name="beatmap_bridge_download">Download ke PC</string>
     <string name="profile_share">Bagikan profil</string>
-
     <string name="skin_detail_by">dibuat oleh %1$s</string>
     <string name="skin_detail_stats">Detail skin</string>
     <string name="skin_detail_uses">Digunakan</string>
@@ -629,5 +626,4 @@
     <string name="skin_detail_checked">Diperiksa</string>
     <string name="skin_detail_forum">Judul forum: %1$s</string>
     <string name="skin_detail_colors">Warna combo</string>
-
 </resources>
