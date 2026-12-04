@@ -1,5 +1,5 @@
 /*
- * MIT License
+ * GNU Affero General Public License v3.0
  * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
  */
 
@@ -31,6 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import net.aokaze.osulink.R
 import net.aokaze.osulink.ui.components.HeaderDivider
 import net.aokaze.osulink.ui.components.ScreenTitle
@@ -154,17 +162,38 @@ private fun destroyWebView(webView: WebView) {
 }
 
 private fun readAssetHtml(context: Context, assetPath: String): String {
-    val html = context.assets.open(assetPath).bufferedReader().use { it.readText() }
+    val html = readAssetText(context, assetPath)
     val jsonAsset = when (assetPath) {
-        "contributor.html" -> "contributors.json" to "__CONTRIBUTORS_JSON__"
+        "contributor.html" -> "contributor.json" to "__CONTRIBUTORS_JSON__"
         "source.html" -> "source.json" to "__SOURCES_JSON__"
+        "license.html" -> "license.json" to "__LICENSES_JSON__"
         else -> return html
     }
     val json = runCatching {
-        context.assets.open(jsonAsset.first).bufferedReader().use { it.readText() }
+        readAssetText(context, jsonAsset.first)
+            .let { if (assetPath == "license.html") attachLicenseTexts(context, it) else it }
     }.getOrDefault("[]")
 
     return html.replace(jsonAsset.second, json.replace("<", "\\u003c"))
+}
+
+private fun readAssetText(context: Context, assetPath: String): String =
+    context.assets.open(assetPath).bufferedReader().use { it.readText() }
+
+/** Merges each product's license file from the assets license folder into its "text" field. */
+private fun attachLicenseTexts(context: Context, raw: String): String {
+    val products = Json.parseToJsonElement(raw).jsonArray
+    val texts = products
+        .mapNotNull { it.jsonObject["file"]?.jsonPrimitive?.contentOrNull }
+        .distinct()
+        .associateWith { runCatching { readAssetText(context, it) }.getOrDefault("") }
+
+    return JsonArray(
+        products.map { product ->
+            val file = product.jsonObject["file"]?.jsonPrimitive?.contentOrNull
+            JsonObject(product.jsonObject + ("text" to JsonPrimitive(texts[file] ?: "")))
+        },
+    ).toString()
 }
 
 private fun openExternally(context: Context, url: String): Boolean {

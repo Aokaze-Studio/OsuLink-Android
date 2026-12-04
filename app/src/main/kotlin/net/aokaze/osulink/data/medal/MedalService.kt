@@ -1,5 +1,5 @@
 /*
- * MIT License
+ * GNU Affero General Public License v3.0
  * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
  */
 
@@ -43,7 +43,7 @@ data class MedalDisplay(
 
 @Serializable
 private data class MedalGrouping(
-    val id: String = "",
+    @SerialName("id") val id: JsonElement? = null,
     val category: String = "",
     val map: String = "All-Medal.json",
 )

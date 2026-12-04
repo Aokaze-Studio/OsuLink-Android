@@ -5,32 +5,32 @@
         "map": "All-Medal.json"
     },
     {
-        "id"      : "2",
+        "id"      : 2,
         "category": "Beatmap Packs",
         "map": "All-Medal.json"
     },
     {
-        "id"      : "3",
+        "id"      : 3,
         "category": "Beatmap Spotlights",
         "map": "All-Medal.json"
     },
     {
-        "id"      : "4",
+        "id"      : 4,
         "category": "Hush-Hush",
         "map": "All-Medal.json"
     },
     {
-        "id"      : "5",
+        "id"      : 5,
         "category": "Hush-Hush (Expert)",
         "map": "All-Medal.json"
     },
     {
-        "id"      : "6",
+        "id"      : 6,
         "category": "Mod Introduction",
         "map": "All-Medal.json"
     },
     {
-        "id"      : "7",
+        "id"      : 7,
         "category": "Skill & Dedication",
         "map": "All-Medal.json"
     }

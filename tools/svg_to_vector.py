@@ -15,8 +15,8 @@ import glob
 import os
 import re
 
-SRC = "tools/osu-icons"
-DST = "app/src/main/res/drawable"
+SRC = "tools/sumber/ucok.svg"
+DST = "tools/sumber/hasil"
 
 HEX_FRAME_SPAN = 85.0
 

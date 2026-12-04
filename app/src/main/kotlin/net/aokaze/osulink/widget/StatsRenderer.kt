@@ -1,5 +1,5 @@
 /*
- * MIT License
+ * GNU Affero General Public License v3.0
  * Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
  */
 
@@ -176,7 +176,7 @@ object StatsRenderer {
         if (regular != null && bold != null) return
         synchronized(this) {
             if (regular == null || bold == null) {
-                val base = runCatching { context.resources.getFont(R.font.torus) }
+                val base = runCatching { context.resources.getFont(R.font.comfortaa) }
                     .getOrDefault(Typeface.DEFAULT)
                 regular = Typeface.create(base, Typeface.NORMAL)
                 bold = Typeface.create(base, Typeface.BOLD)

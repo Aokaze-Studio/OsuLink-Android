@@ -1,5 +1,5 @@
 <!--
-  MIT License
+  GNU Affero General Public License v3.0
   Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
 -->
 <!doctype html>
@@ -7,178 +7,51 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-        <style>
-            ::-webkit-scrollbar {
-                display: none;
-            }
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
-            body {
-                user-select: none;
-                background: #22191c;
-                color: #ede0e3;
-                font:
-                    13px/1.6 system-ui,
-                    -apple-system,
-                    "Segoe UI",
-                    Roboto,
-                    sans-serif;
-                padding: 14px;
-                -webkit-tap-highlight-color: transparent;
-            }
-            .intro {
-                color: #d5c2c7;
-                font-size: 11px;
-                line-height: 1.7;
-                padding: 0 2px 12px;
-            }
-            .group {
-                color: #e86e9e;
-                font-size: 10px;
-                font-weight: 700;
-                letter-spacing: 1.4px;
-                text-transform: uppercase;
-                padding: 14px 2px 7px;
-            }
-            .list {
-                display: flex;
-                flex-direction: column;
-                gap: 8px;
-            }
-            .card {
-                display: flex;
-                align-items: flex-start;
-                gap: 10px;
-                padding: 11px 12px;
-                background: #2a2124;
-                border: 1px solid rgba(213, 194, 199, 0.25);
-                color: inherit;
-                text-decoration: none;
-            }
-            .card:active {
-                background: #352a2e;
-            }
-            .info {
-                flex: 1;
-                min-width: 0;
-            }
-            .name {
-                display: block;
-                color: #e86e9e;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: underline;
-                text-decoration-color: rgba(232, 110, 158, 0.5);
-            }
-            .desc {
-                display: block;
-                color: #d5c2c7;
-                font-size: 11px;
-                line-height: 1.55;
-                margin-top: 3px;
-            }
-            .url {
-                display: block;
-                color: #8e777d;
-                font-size: 9px;
-                margin-top: 4px;
-                word-break: break-all;
-            }
-            .label {
-                flex-shrink: 0;
-                color: #d5c2c7;
-                font-size: 9px;
-                font-weight: 600;
-                letter-spacing: 0.8px;
-                text-transform: uppercase;
-                padding-top: 2px;
-            }
-            .empty {
-                color: #d5c2c7;
-                font-size: 11px;
-                padding: 12px 2px;
-            }
-        </style>
     </head>
-    <body>
+    <body style="background:#fff;color:#000;font-size:84%;margin:0;padding:8px;max-width:1020px;">
         <div id="sources-list"></div>
         <script id="sources-data" type="application/json">
             __SOURCES_JSON__
         </script>
         <script>
-            function embeddedSources() {
-                const node = document.getElementById("sources-data");
-                if (!node) return null;
+            (function () {
+                var list = document.getElementById("sources-list");
+                var node = document.getElementById("sources-data");
+                var sources = [];
                 try {
-                    const parsed = JSON.parse(node.textContent || "[]");
-                    return Array.isArray(parsed) ? parsed : null;
+                    sources = JSON.parse((node && node.textContent) || "[]");
                 } catch (error) {
-                    return null;
+                    console.error("Invalid sources data", error);
                 }
-            }
-            async function fetchSources() {
-                const response = await fetch("source.json");
-                if (!response.ok) throw new Error("Failed to load source.json");
-                const parsed = await response.json();
-                if (!Array.isArray(parsed)) throw new Error("Format JSON tidak valid");
-                return parsed;
-            }
-            function renderSources(sources) {
-                const root = document.getElementById("sources-list");
-                root.textContent = "";
-                let currentGroup = "";
-                let list = null;
-                sources.forEach((source) => {
-                    const group = String(source.category || "DATA SOURCES");
-                    if (group !== currentGroup) {
-                        currentGroup = group;
-                        const heading = document.createElement("div");
-                        heading.className = "group";
-                        heading.textContent = group;
-                        root.appendChild(heading);
-                        list = document.createElement("div");
-                        list.className = "list";
-                        root.appendChild(list);
+                if (!Array.isArray(sources) || sources.length === 0) {
+                    list.textContent = "Failed to load data sources.";
+                    return;
+                }
+                var group = "";
+                sources.forEach(function (source) {
+                    var category = String(source.category || "DATA SOURCES");
+                    if (category !== group) {
+                        group = category;
+                        var heading = document.createElement("div");
+                        heading.style.cssText = "margin-top:14px;font-weight:bold;";
+                        heading.textContent = category;
+                        list.appendChild(heading);
                     }
-                    const card = document.createElement("a");
-                    card.className = "card";
-                    card.href = String(source.url || "");
-                    card.rel = "noopener noreferrer";
-                    const info = document.createElement("div");
-                    info.className = "info";
-                    const name = document.createElement("span");
-                    name.className = "name";
+                    var item = document.createElement("p");
+                    item.style.cssText = "display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;";
+
+                    var name = document.createElement("span");
                     name.textContent = String(source.name || "");
-                    const desc = document.createElement("span");
-                    desc.className = "desc";
-                    desc.textContent = String(source.description || "");
-                    const url = document.createElement("span");
-                    url.className = "url";
-                    url.textContent = String(source.url || "");
-                    info.append(name, desc, url);
-                    const label = document.createElement("span");
-                    label.className = "label";
-                    label.textContent = String(source.label || "");
-                    card.append(info, label);
-                    list.appendChild(card);
+
+                    var link = document.createElement("a");
+                    link.href = String(source.url || "");
+                    link.rel = "noopener noreferrer";
+                    link.textContent = "open >";
+
+                    item.append(name, link);
+                    list.appendChild(item);
                 });
-            }
-            async function loadSources() {
-                try {
-                    let sources = embeddedSources();
-                    if (!sources || sources.length === 0) sources = await fetchSources();
-                    if (!sources || sources.length === 0) throw new Error("Data source kosong");
-                    renderSources(sources);
-                } catch (error) {
-                    console.error("Error loading sources:", error);
-                    document.getElementById("sources-list").innerHTML =
-                        '<p class="empty">Failed to load data sources.</p>';
-                }
-            }
-            loadSources();
+            })();
         </script>
     </body>
 </html>

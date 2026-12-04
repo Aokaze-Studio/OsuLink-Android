@@ -1,166 +1,47 @@
----------------------------------------------------------------------
-DAFTAR LISENSI PAKET PIHAK KETIGA
-OsuLink (Android Native — Jetpack Compose + Material 3)
----------------------------------------------------------------------
+# Lisensi dan Atribusi Pihak Ketiga
 
-Daftar ini mencantumkan nama paket (dependency), jenis lisensi,
-pemilik/hak cipta paket, dan tahun lisensi dibuat. Lisensi lengkap
-tiap paket tersedia di sumber resmi masing-masing.
+OsuLink untuk Android. Teks lisensi lengkap dan salinan offline tersedia di [licenses.html](licenses.html). Daftar ini mengikuti metadata di `app/src/main/assets/license.json`.
 
----------------------------------------------------------------------
-RUNTIME DEPENDENCIES
----------------------------------------------------------------------
+## Software dan Build Tools
 
-[1] androidx.core:core-ktx 1.13.1
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC / The Android Open Source Project
-    Tahun   : 2005–2024
+- **androidx.core:core-ktx 1.13.1** — Apache License 2.0; Google LLC / The Android Open Source Project; 2005–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/core)
+- **androidx.lifecycle 2.8.6 (runtime-ktx / runtime-compose / viewmodel-compose)** — Apache License 2.0; Google LLC / The Android Open Source Project; 2017–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/lifecycle)
+- **androidx.activity:activity-compose 1.9.2** — Apache License 2.0; Google LLC / The Android Open Source Project; 2018–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/activity)
+- **androidx.navigation:navigation-compose 2.8.1** — Apache License 2.0; Google LLC / The Android Open Source Project; 2018–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/navigation)
+- **Jetpack Compose (compose-bom 2024.09.03: ui / ui-graphics / foundation 1.7.3, material3 1.3.0)** — Apache License 2.0; Google LLC / The Android Open Source Project; 2019–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/compose)
+- **androidx.compose.material:material-icons-extended** — Apache License 2.0; Google LLC (Material Design icons); 2014–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/compose-material)
+- **OkHttp 4.12.0 (okhttp, logging-interceptor)** — Apache License 2.0; Square, Inc. (Jesse Wilson, Colin White, et al.); 2013–2024. [Sumber](https://square.github.io/okhttp/)
+- **Retrofit 2.11.0 (retrofit, converter-kotlinx-serialization)** — Apache License 2.0; Square, Inc.; 2013–2024. [Sumber](https://square.github.io/retrofit/)
+- **kotlinx.serialization-json 1.6.3** — Apache License 2.0; JetBrains s.r.o.; 2017–2024. [Sumber](https://github.com/Kotlin/kotlinx.serialization)
+- **kotlinx.coroutines (transitive dependency)** — Apache License 2.0; JetBrains s.r.o.; 2017–2024. [Sumber](https://github.com/Kotlin/kotlinx.coroutines)
+- **AppAuth-Android 0.11.1 (net.openid:appauth)** — Apache License 2.0; OpenID Foundation / The AppAuth for Android Authors; 2015–2024. [Sumber](https://github.com/openid/AppAuth-Android)
+- **androidx.security:security-crypto 1.1.0-alpha06** — Apache License 2.0; Google LLC / The Android Open Source Project; 2018–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/security)
+- **Coil 2.7.0 (coil-compose, coil-gif)** — Apache License 2.0; Coil Contributors (Colin White; now Chris Banes et al.); 2019–2024. [Sumber](https://coil-kt.github.io/coil/)
+- **androidx.media3:media3-exoplayer 1.4.1** — Apache License 2.0; Google LLC / The Android Open Source Project; 2014–2024. [Sumber](https://developer.android.com/media/media3)
+- **Kotlin Standard Library (org.jetbrains.kotlin)** — Apache License 2.0; JetBrains s.r.o.; 2010–2024. [Sumber](https://kotlinlang.org/)
+- **com.caverock:androidsvg-aar 1.4** — Apache License 2.0; Paul LeBeau / Cave Rock Software Ltd.; 2013–2020. [Sumber](https://github.com/bigbadaboom/androidsvg)
+- **androidx.browser:browser 1.8.0** — Apache License 2.0; Google LLC / The Android Open Source Project; 2018–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/browser)
+- **androidx.work:work-runtime-ktx 2.9.1** — Apache License 2.0; Google LLC / The Android Open Source Project; 2018–2024. [Sumber](https://developer.android.com/jetpack/androidx/releases/work)
+- **Android Gradle Plugin 8.5.2 (com.android.application) + Kotlin Gradle Plugin 1.9.24** — Apache License 2.0; Google LLC / The Android Open Source Project; 2013–2024. [Sumber](https://developer.android.com/build)
 
-[2] androidx.lifecycle (lifecycle-runtime-ktx, -runtime-compose,
-    -viewmodel-compose) 2.8.6
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC / The Android Open Source Project
-    Tahun   : 2017–2024
+## Aset Pihak Ketiga
 
-[3] androidx.activity:activity-compose 1.9.2
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC / The Android Open Source Project
-    Tahun   : 2018–2024
+- **osu! country flags (derived from Twemoji 14.0.2)** — CC-BY 4.0; Twitter, Inc. / Twemoji contributors; 2012–2022. [Sumber](https://github.com/ppy/osu-resources/blob/master/osu.Game.Resources/Textures/Flags/README.md)
+- **osu!lazer assets** — CC BY-NC 4.0; ppy Pty Ltd; 2016. [Sumber](https://github.com/ppy/osu-resources)
 
-[4] androidx.navigation:navigation-compose 2.8.1
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC / The Android Open Source Project
-    Tahun   : 2018–2024
+Bendera diambil dari osu-resources dan dibuat dari Twemoji 14.0.2; lisensi asal benderanya CC BY 4.0. Mayoritas aset osu-resources berada di bawah CC BY-NC 4.0; pengecualian dan font memiliki lisensi tersendiri. Lisensi CC tidak mencakup merek dagang osu! atau ppy.
 
-[5] Jetpack Compose (compose-bom 2024.09.03 → ui / ui-graphics /
-    foundation 1.7.3, material3 1.3.0)
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC / The Android Open Source Project
-    Tahun   : 2019–2024
+## Font
 
-[6] androidx.compose.material:material-icons-extended
-    (ikon Material Design)
-    Lisensi : Apache License 2.0
-    Pemilik : Google LLC (Material Design icons)
-    Tahun   : 2014–2024
+- **Comfortaa font (Regular, Bold)** — SIL Open Font License 1.1; The Comfortaa Project Authors; 2011. [Sumber](https://github.com/google/fonts/tree/main/ofl/comfortaa)
 
-[7] OkHttp 4.12.0 (com.squareup.okhttp3:okhttp,
-    com.squareup.okhttp3:logging-interceptor)
-    Lisensi : Apache License 2.0
-    Pemilik : Square, Inc. (Jesse Wilson, Colin White, dkk.)
-    Tahun   : 2013–2024
+## Proyek dan Kode Tambahan
 
-[8] Retrofit 2.11.0 (com.squareup.retrofit2:retrofit,
-    com.squareup.retrofit2:converter-kotlinx-serialization)
-    Lisensi : Apache License 2.0
-    Pemilik : Square, Inc.
-    Tahun   : 2013–2024
+- **osu-stats-signature** — MIT License; solstice23; 2021. [Sumber](https://github.com/solstice23/osu-stats-signature)
+- **OsuLink** — GNU Affero General Public License v3.0; Zhyllan Fyllah (Jirankun); 2026. [Teks lisensi](LICENSE.md)
 
-[9] kotlinx.serialization-json 1.6.3
-    (org.jetbrains.kotlinx:kotlinx-serialization-json)
-    Lisensi : Apache License 2.0
-    Pemilik : JetBrains s.r.o.
-    Tahun   : 2017–2024
+## Catatan
 
-[10] kotlinx.coroutines (dependency transitif, dipakai langsung
-     untuk coroutine/flow)
-     Lisensi : Apache License 2.0
-     Pemilik : JetBrains s.r.o.
-     Tahun   : 2017–2024
-
-[11] AppAuth-Android 0.11.1 (net.openid:appauth)
-     Lisensi : Apache License 2.0
-     Pemilik : OpenID Foundation / The AppAuth for Android Authors
-     Tahun   : 2015–2024
-
-[12] androidx.security:security-crypto 1.1.0-alpha06
-     (Enkripsi token via Android Keystore)
-     Lisensi : Apache License 2.0
-     Pemilik : Google LLC / The Android Open Source Project
-     Tahun   : 2018–2024
-
-[13] Coil 2.7.0 (io.coil-kt:coil-compose, io.coil-kt:coil-gif)
-     Lisensi : Apache License 2.0
-     Pemilik : Coil Contributors (dibuat oleh Colin White;
-               kini dikelola Chris Banes dkk.)
-     Tahun   : 2019–2024
-
-[14] androidx.media3:media3-exoplayer 1.4.1
-     (pemutar audio preview, penerus ExoPlayer)
-     Lisensi : Apache License 2.0
-     Pemilik : Google LLC / The Android Open Source Project
-     Tahun   : 2014–2024
-
-[15] Kotlin Standard Library (org.jetbrains.kotlin)
-     Lisensi : Apache License 2.0
-     Pemilik : JetBrains s.r.o.
-     Tahun   : 2010–2024
-
-[16] androidx.browser:browser 1.8.0
-     (Custom Tabs — halaman web in-app)
-     Lisensi : Apache License 2.0
-     Pemilik : Google LLC / The Android Open Source Project
-     Tahun   : 2018–2024
-
-[17] androidx.work:work-runtime-ktx 2.9.1
-     (refresh widget berkala)
-     Lisensi : Apache License 2.0
-     Pemilik : Google LLC / The Android Open Source Project
-     Tahun   : 2018–2024
-
-[18] com.caverock:androidsvg-aar 1.4
-     (render SVG → Bitmap untuk widget signatur)
-     Lisensi : Apache License 2.0
-     Pemilik : Paul LeBeau / Cave Rock Software Ltd.
-     Tahun   : 2013–2020
-
-[19] Android Gradle Plugin 8.5.2 + Kotlin Gradle Plugin 1.9.24
-     (build-time, tidak ikut di APK)
-     Lisensi : Apache License 2.0
-     Pemilik : Google LLC / JetBrains s.r.o.
-     Tahun   : 2013–2024
-
-[20] osu-lazer assets and strings
-     Lisensi : MIT License
-     Pemilik : ppy Pty Ltd
-     Tahun : 2025
-
-[21] osu-stats-signature
-     Lisensi : MIT License
-     Pemilik : solstice23
-     Tahun : 2021
-
-[22] OsuLink
-    Lisensi : MIT License
-    Pemilik : Zhyllan Fyllah (Jirankun)
-    Tahun : 2026
-
----------------------------------------------------------------------
-ASSET PIHAK KETIGA (di-bundle di app/src/main/assets)
----------------------------------------------------------------------
-
-[23] Twemoji 14.0.2 — bendera negara
-     (app/src/main/assets/icon/Flags/*.png)
-     Lisensi : CC-BY 4.0
-     Pemilik : Twitter, Inc. / Twemoji contributors
-     Tahun   : 2012–2022
-     Catatan : digenerate dari aset Twemoji via
-               app/src/main/assets/icon/Flags/osu_flags.sh
-
----------------------------------------------------------------------
-CATATAN
----------------------------------------------------------------------
-- Semua lisensi di atas adalah lisensi permisif (boleh dipakai,
-  dimodifikasi, dan didistribusikan ulang dengan mencantumkan
-  pemberitahuan hak cipta — inilah file pemberitahuan tersebut).
-- Aset dalam folder app/src/main/assets (medal, ikon) diambil dari
-  osu!lazer (ppy/osu) — lisensi MIT — dan dari osu! (game),
-  digunakan untuk keperluan tampilan non-komersial.
-- Bendera negara (app/src/main/assets/icon/Flags) digenerate dari
-  Twemoji 14.0.2 — CC-BY 4.0 (lihat entri [23] di atas).
-- Daftar ini sudah dicocokkan dengan dependency yang benar-benar
-  di-resolve: `./gradlew :app:dependencies --configuration
-  releaseRuntimeClasspath` (transitive kecil seperti okio, androidx
-  annotation/collection tidak dicantumkan satu per satu karena memakai
-  lisensi yang sama dengan paket induknya).
-- Font & ikon Material Design: Apache License 2.0 (Google LLC).
+- Apache 2.0, MIT, GNU AGPLv3, CC BY 4.0, CC BY-NC 4.0, dan OFL 1.1 memiliki kewajiban yang berbeda; tidak semuanya sekadar atribusi permisif.
+- Dependency transitif kecil yang berbagi lisensi paket induknya tidak selalu dirinci satu per satu.
+- AGP dan Kotlin Gradle Plugin adalah dependensi build-time, bukan runtime APK.

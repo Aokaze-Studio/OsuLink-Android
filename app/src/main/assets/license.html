@@ -1,629 +1,126 @@
 <!--
-  MIT License
+  GNU Affero General Public License v3.0
   Copyright (c) 2026 Zhyllan Fyllah (Jirankun) - Aokaze Studio
 -->
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+        <meta name="viewport" content="width=device-width" />
         <style>
-            ::-webkit-scrollbar {
-                display: none;
-            }
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
             body {
-                user-select: none;
-                background: #22191c;
-                color: #ede0e3;
-                font:
-                    13px/1.6 system-ui,
-                    -apple-system,
-                    "Segoe UI",
-                    Roboto,
-                    sans-serif;
-                padding: 14px;
-                -webkit-tap-highlight-color: transparent;
+                background-color: white;
+                font-size: 84%;
+                max-width: 1020px;
             }
-            .dd {
-                position: sticky;
-                top: 0;
-                z-index: 9;
-                background: #22191c;
-                padding: 8px 0 10px;
+            .product {
+                background-color: #c3d9ff;
+                border-radius: 5px;
+                margin-top: 16px;
+                overflow: auto;
+                padding: 2px;
             }
-            .ar {
+            .product .title {
+                float: left;
+                font-size: 110%;
+                font-weight: bold;
+                margin: 3px;
+            }
+            .product .show,
+            .product .homepage {
+                color: blue;
                 float: right;
-                font-size: 9px;
-                color: #d5c2c7;
-                transition: transform 0.3s;
+                margin: 3px;
+                text-align: right;
+                text-decoration: underline;
             }
-            .dd.open .ar {
-                transform: rotate(180deg);
+            .licence {
+                background-color: #e8eef7;
+                border-radius: 3px;
+                clear: both;
+                padding: 16px;
             }
-            #ddBtn {
-                width: 100%;
-                text-align: left;
-                background: #2a2124;
-                border: 1px solid rgba(213, 194, 199, 0.25);
-                color: #ede0e3;
-                padding: 11px 10px;
-                font:
-                    bold 12px system-ui,
-                    -apple-system,
-                    "Segoe UI",
-                    Roboto,
-                    sans-serif;
-                cursor: pointer;
+            .licence p {
+                margin: 0 0 12px;
             }
-            #ddBtn:active {
-                background: #352a2e;
+            .licence pre {
+                margin: 0;
+                white-space: pre-wrap;
             }
-            #ddList {
-                max-height: 0;
-                overflow: hidden;
-                background: #2a2124;
-                border: 0 solid rgba(213, 194, 199, 0.25);
-                transition: max-height 0.3s ease;
-            }
-            .dd.open #ddList {
-                max-height: 262px;
-                border-width: 0 1px 1px;
-                overflow-y: auto;
-            }
-            #ddList h6 {
-                background: #352a2e;
-                color: #d5c2c7;
-                font-size: 10px;
-                letter-spacing: 2px;
-                padding: 6px 10px;
-                border-top: 1px solid rgba(213, 194, 199, 0.14);
-            }
-            .row {
-                padding: 8px 10px;
-                border-top: 1px solid rgba(213, 194, 199, 0.14);
-                border-left: 3px solid transparent;
-                cursor: pointer;
-            }
-            .row b {
-                font-size: 12px;
-            }
-            .row i {
-                display: block;
-                font-style: normal;
-                font-size: 10px;
-                color: #d5c2c7;
-                margin-top: 2px;
-            }
-            .row:active {
-                background: #352a2e;
-            }
-            .row.sel {
-                background: #352a2e;
-                border-left-color: #e86e9e;
-            }
-            .wrap {
-                max-height: 0;
-                overflow: hidden;
-                transition: max-height 0.3s ease;
-            }
-            .wrap.open {
-                margin-top: 6px;
-            }
-            .box {
-                border: 1px solid rgba(213, 194, 199, 0.25);
-                background: #191113;
-            }
-            #head {
-                padding: 10px;
-                border-bottom: 1px dashed rgba(213, 194, 199, 0.25);
-                background: #2a2124;
-                font-size: 11px;
-                line-height: 1.9;
-            }
-            #out {
-                white-space: pre;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                font:
-                    11px/1.5 "Courier New",
-                    Courier,
-                    monospace;
-                padding: 12px;
-                color: #ede0e3;
-                user-select: text;
-                -webkit-user-select: text;
-            }
-            .src {
+            input + label + div {
                 display: none;
+            }
+            input + label::after {
+                content: "show license";
+                cursor: pointer;
+            }
+            input:checked + label + div {
+                display: block;
+            }
+            input:checked + label::after {
+                content: "hide license";
+                cursor: pointer;
             }
         </style>
     </head>
     <body>
-        <div class="dd" id="dd">
-            <button type="button" id="ddBtn">
-                <span id="lbl">&mdash; Choose a Package / License &mdash;</span><b class="ar">&#9660;</b>
-            </button>
-            <div id="ddList"></div>
-        </div>
-        <div class="wrap" id="wrap">
-            <div class="box">
-                <div id="head"></div>
-                <pre id="out"></pre>
-            </div>
-        </div>
-
-        <pre class="src" id="src-apache">
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
-
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
-   1. Definitions.
-
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
-
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
-
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
-
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
-
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
-
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
-
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
-
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
-
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright [yyyy] [name of copyright owner]
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-</pre>
-        <pre class="src" id="src-mit">
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-</pre>
-        <pre class="src" id="src-ccby">
-Creative Commons Attribution 4.0 International (CC BY 4.0)
-https://creativecommons.org/licenses/by/4.0/
-
-Twemoji graphics — Twitter, Inc. and Twemoji contributors.
-You are free to share and adapt this material for any purpose, including
-commercially, as long as appropriate credit is given, a link to the license
-is provided, and any changes are indicated.
-</pre>
+        <div id="license-list"></div>
+        <script id="license-data" type="application/json">
+            __LICENSES_JSON__
+        </script>
         <script>
-            !(function () {
-                var e,
-                    n,
-                    o = [
-                        [
-                            "androidx.core:core-ktx 1.13.1",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2005–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.lifecycle 2.8.6 (runtime-ktx / runtime-compose / viewmodel-compose)",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2017–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.activity:activity-compose 1.9.2",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2018–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.navigation:navigation-compose 2.8.1",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2018–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "Jetpack Compose (compose-bom 2024.09.03: ui / ui-graphics / foundation 1.7.3, material3 1.3.0)",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2019–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.compose.material:material-icons-extended",
-                            "Google LLC (Material Design icons)",
-                            "Apache License 2.0",
-                            "2014–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "OkHttp 4.12.0 (okhttp, logging-interceptor)",
-                            "Square, Inc. (Jesse Wilson, Colin White, et al.)",
-                            "Apache License 2.0",
-                            "2013–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "Retrofit 2.11.0 (retrofit, converter-kotlinx-serialization)",
-                            "Square, Inc.",
-                            "Apache License 2.0",
-                            "2013–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "kotlinx.serialization-json 1.6.3",
-                            "JetBrains s.r.o.",
-                            "Apache License 2.0",
-                            "2017–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "kotlinx.coroutines (transitive dependency)",
-                            "JetBrains s.r.o.",
-                            "Apache License 2.0",
-                            "2017–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "AppAuth-Android 0.11.1 (net.openid:appauth)",
-                            "OpenID Foundation / The AppAuth for Android Authors",
-                            "Apache License 2.0",
-                            "2015–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.security:security-crypto 1.1.0-alpha06",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2018–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "Coil 2.7.0 (coil-compose, coil-gif)",
-                            "Coil Contributors (Colin White; now Chris Banes et al.)",
-                            "Apache License 2.0",
-                            "2019–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.media3:media3-exoplayer 1.4.1",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2014–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "Kotlin Standard Library (org.jetbrains.kotlin)",
-                            "JetBrains s.r.o.",
-                            "Apache License 2.0",
-                            "2010–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "com.caverock:androidsvg-aar 1.4",
-                            "Paul LeBeau / Cave Rock Software Ltd.",
-                            "Apache License 2.0",
-                            "2013–2020",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.browser:browser 1.8.0",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2018–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "androidx.work:work-runtime-ktx 2.9.1",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2018–2024",
-                            "src-apache",
-                        ],
-                        [
-                            "Twemoji 14.0.2 (country flags, assets/icon/Flags)",
-                            "Twitter, Inc. / Twemoji contributors",
-                            "CC-BY 4.0",
-                            "2012–2022",
-                            "src-ccby",
-                        ],
-                        ["osu!lazer assets", "ppy Pty Ltd", "CC-BY-NC 4.0", "2016", "src-ccby"],
-                        [
-                            "Android Gradle Plugin 8.5.2 (com.android.application) + Kotlin Gradle Plugin 1.9.24",
-                            "Google LLC / The Android Open Source Project",
-                            "Apache License 2.0",
-                            "2013–2024",
-                            "src-apache",
-                        ],
-                        ["osu-stats-signature", "solstice23", "MIT License", "2021", "src-mit"],
-                        ["OsuLink", "Zhyllan Fyllah (Jirankun)", "MIT License", "2026", "src-mit"],
-                    ],
-                    c = o,
-                    t = document.getElementById("dd"),
-                    a = document.getElementById("ddBtn"),
-                    i = document.getElementById("lbl"),
-                    r = document.getElementById("ddList"),
-                    s = document.getElementById("wrap"),
-                    d = document.getElementById("head"),
-                    p = document.getElementById("out"),
-                    h = 0,
-                    osuLinkRow = null,
-                    osuLinkIndex = -1;
-
-                function m(e) {
-                    var n = void 0 === e ? !t.classList.contains("open") : e;
-                    t.classList[n ? "add" : "remove"]("open");
+            (function () {
+                var root = document.getElementById("license-list");
+                var node = document.getElementById("license-data");
+                var products = [];
+                try {
+                    products = JSON.parse((node && node.textContent) || "[]");
+                } catch (error) {
+                    console.error("Invalid license data", error);
                 }
-
-                function u(e, n) {
-                    var o = c[e],
-                        t = r.getElementsByClassName("sel")[0];
-                    if (t) t.classList.remove("sel");
-                    n.classList.add("sel");
-                    i.textContent = o[1] + " | " + o[2];
-                    d.innerHTML =
-                        "<b>" +
-                        o[0] +
-                        "</b><br>Owner&nbsp;: " +
-                        o[1] +
-                        "<br>License&nbsp;: " +
-                        o[2] +
-                        "<br>Year&nbsp;&nbsp;&nbsp;: " +
-                        o[3];
-                    p.textContent =
-                        "Copyright (c) " +
-                        o[3] +
-                        " " +
-                        o[1] +
-                        "\n\n" +
-                        document.getElementById(o[4]).textContent.trim() +
-                        "\n";
-                    s.classList.add("open");
-                    s.style.maxHeight = s.scrollHeight + "px";
-                    var a = ++h;
-                    setTimeout(function () {
-                        if (a === h) s.style.maxHeight = "none";
-                    }, 350);
-                    m(!1);
+                if (!Array.isArray(products) || products.length === 0) {
+                    root.textContent = "Failed to load licenses.";
+                    return;
                 }
+                products.forEach(function (product, index) {
+                    var card = document.createElement("div");
+                    card.className = "product";
 
-                e = "RUNTIME DEPENDENCIES";
-                n = document.createElement("h6");
-                n.appendChild(document.createTextNode(e));
-                r.appendChild(n);
+                    var title = document.createElement("span");
+                    title.className = "title";
+                    title.textContent = String(product.name || "");
 
-                (function (e, n) {
-                    for (var o = 0; o < e.length; o++) {
-                        (function (o) {
-                            var c = e[o],
-                                t = document.createElement("div");
-                            t.className = "row";
-                            t.innerHTML =
-                                "<b>" + c[0] + "</b><i>" + c[1] + " | " + c[2] + " | " + c[3] + "</i>";
-                            t.onclick = function () {
-                                u(n + o, t);
-                            };
-                            r.appendChild(t);
-                            if (c[0] === "OsuLink") {
-                                osuLinkRow = t;
-                                osuLinkIndex = n + o;
-                            }
-                        })(o);
-                    }
-                })(o, 0);
+                    var toggle = document.createElement("input");
+                    toggle.type = "checkbox";
+                    toggle.id = "license-" + index;
+                    toggle.hidden = true;
 
-                if (osuLinkRow) {
-                    u(osuLinkIndex, osuLinkRow);
-                }
+                    var homepage = document.createElement("a");
+                    homepage.className = "homepage";
+                    homepage.href = String(product.url || "");
+                    homepage.rel = "noopener noreferrer";
+                    homepage.textContent = "open >";
 
-                a.onclick = function (e) {
-                    e.stopPropagation();
-                    m();
-                };
+                    var label = document.createElement("label");
+                    label.className = "show";
+                    label.htmlFor = toggle.id;
 
-                document.addEventListener("click", function (e) {
-                    if (!t.contains(e.target)) m(!1);
+                    var box = document.createElement("div");
+                    box.className = "licence";
+
+                    var copyright = document.createElement("p");
+                    copyright.textContent =
+                        "Copyright (c) " + String(product.years || "") + " " + String(product.owner || "");
+
+                    var license = document.createElement("p");
+                    license.textContent = String(product.license || "");
+
+                    var text = document.createElement("pre");
+                    text.textContent = String(product.text || "");
+
+                    box.append(copyright, license, text);
+                    card.append(title, homepage, toggle, label, box);
+                    root.appendChild(card);
                 });
             })();
         </script>
