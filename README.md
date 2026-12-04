@@ -2,10 +2,14 @@
 
 # OsuLink
 
-[![Crowdin](https://badges.crowdin.net/osulink-android-localization/localized.svg)](https://crowdin.com/project/osulink-android-localization)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Aokaze-Studio/OsuLink-Android)
+<a href="https://deepwiki.com/Aokaze-Studio/OsuLink-Android">
+    <img src="https://deepwiki.com/badge.svg">
+</a>
+<a href="https://crowdin.com/project/osulink-android-localization">
+    <img src="https://badges.crowdin.net/osulink-android-localization/localized.svg">
+</a>
 
-[Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
+[Gabung Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
 
 Hai👋
 
