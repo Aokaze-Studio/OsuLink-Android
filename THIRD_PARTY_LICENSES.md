@@ -1,6 +1,8 @@
 # Lisensi dan Atribusi Pihak Ketiga
 
-OsuLink untuk Android. Teks lisensi lengkap dan salinan offline tersedia di [licenses.html](licenses.html). Daftar ini mengikuti metadata di `app/src/main/assets/license.json`.
+Hai👋
+
+Di bawah ini daftar lisensi dan atribusi yang dipakai OsuLink untuk Android. Teks lisensi lengkap dan salinan offline-nya bisa kamu buka di [licenses.html](licenses.html), dan data mentahnya ada di `app/src/main/assets/license.json`.
 
 ## Software dan Build Tools
 
@@ -29,7 +31,7 @@ OsuLink untuk Android. Teks lisensi lengkap dan salinan offline tersedia di [lic
 - **osu! country flags (derived from Twemoji 14.0.2)** — CC-BY 4.0; Twitter, Inc. / Twemoji contributors; 2012–2022. [Sumber](https://github.com/ppy/osu-resources/blob/master/osu.Game.Resources/Textures/Flags/README.md)
 - **osu!lazer assets** — CC BY-NC 4.0; ppy Pty Ltd; 2016. [Sumber](https://github.com/ppy/osu-resources)
 
-Bendera diambil dari osu-resources dan dibuat dari Twemoji 14.0.2; lisensi asal benderanya CC BY 4.0. Mayoritas aset osu-resources berada di bawah CC BY-NC 4.0; pengecualian dan font memiliki lisensi tersendiri. Lisensi CC tidak mencakup merek dagang osu! atau ppy.
+Bendera diambil dari osu-resources dan dibuat dari Twemoji 14.0.2. Lisensi asal benderanya CC BY 4.0. Mayoritas aset osu-resources pakai CC BY-NC 4.0; pengecualian dan font punya lisensi masing-masing. Lisensi CC tidak mencakup merek dagang osu! atau ppy.
 
 ## Font
 
@@ -42,6 +44,8 @@ Bendera diambil dari osu-resources dan dibuat dari Twemoji 14.0.2; lisensi asal 
 
 ## Catatan
 
-- Apache 2.0, MIT, GNU AGPLv3, CC BY 4.0, CC BY-NC 4.0, dan OFL 1.1 memiliki kewajiban yang berbeda; tidak semuanya sekadar atribusi permisif.
-- Dependency transitif kecil yang berbagi lisensi paket induknya tidak selalu dirinci satu per satu.
-- AGP dan Kotlin Gradle Plugin adalah dependensi build-time, bukan runtime APK.
+- Apache 2.0, MIT, GNU AGPLv3, CC BY 4.0, CC BY-NC 4.0, dan OFL 1.1 punya kewajiban yang beda-beda; tidak semuanya cuma butuh atribusi.
+- Dependency transitif kecil yang ikut lisensi paket induknya tidak selalu saya tulis satu per satu.
+- AGP dan Kotlin Gradle Plugin cuma dipakai saat build, bukan runtime APK.
+
+Kalau kamu mau fork, modifikasi, atau pakai ulang proyek ini, jangan lupa ikuti lisensi masing-masing paketnya ya. Kalau ada lisensi yang terlewat atau ada pertanyaan soal atribusi, kabari saya. Salam dev dari Indonesia 🇮🇩

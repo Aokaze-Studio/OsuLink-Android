@@ -1,14 +1,12 @@
 # CI Android OsuLink
 #
-# Tujuan: memastikan setiap push/PR masih bisa dikompilasi. Build di sini TIDAK
-# ditandatangani (hanya debug APK) dan tidak membuat release. Untuk rilis,
-# gunakan workflow android-release.yml yang dipicu oleh tag vX.Y.Z.
+# Hanya berjalan manual dari tab Actions. Tidak ada build otomatis dari
+# commit/push/PR, supaya perubahan bisa diperiksa lebih dulu. Build di sini
+# TIDAK ditandatangani (hanya debug APK) dan tidak membuat release. Untuk rilis,
+# jalankan manual workflow android-release.yml.
 name: Android CI
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
   workflow_dispatch:
 
 # Hanya butuh akses baca; tidak ada upload release dari workflow ini.

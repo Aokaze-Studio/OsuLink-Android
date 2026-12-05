@@ -2,12 +2,8 @@
 
 # OsuLink
 
-<a href="https://deepwiki.com/Aokaze-Studio/OsuLink-Android">
-    <img src="https://deepwiki.com/badge.svg">
-</a>
-<a href="https://crowdin.com/project/osulink-android-localization">
-    <img src="https://badges.crowdin.net/osulink-android-localization/localized.svg">
-</a>
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Aokaze-Studio/OsuLink-Android)
+[![Localized with Crowdin](https://badges.crowdin.net/osulink-android-localization/localized.svg)](https://crowdin.com/project/osulink-android-localization)
 
 [Gabung Discord OsuLink Community](https://discord.gg/sRjmAexq4k)
 
@@ -34,6 +30,6 @@ jika ingin melaporkan hak cipta yang mungkin saja saya tidak mengetahuinya, kamu
 segitu saja deh buat kali ini, salam dev dari Indonesia
 [Zhyllan Fyllah (Jirankun)](https://zhyllanfyllah.my.id)
 
-4 Desember 2026"
+4 Desember 2026
 
 [Lihat Proyek OsuLink Bridge >](https://github.com/Aokaze-Studio/OsuLink-Bridge)

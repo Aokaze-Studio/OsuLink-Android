@@ -130,7 +130,7 @@
     <string name="settings_source_code">Kode Sumber</string>
     <string name="settings_source_code_desc">Lihat aplikasi ini di GitHub</string>
     <string name="settings_data_source">Sumber Data</string>
-    <string name="settings_data_source_desc">Halaman dan layanan yang menyediakan data aplikasi</string>
+    <string name="settings_data_source_desc">Layanan dan penyedia data</string>
     <string name="settings_license_desc">Lisensi pihak ketiga &amp; kredit sumber terbuka</string>
     <string name="settings_contributor_desc">Orang-orang di balik OsuLink</string>
     <string name="settings_logout_title">Keluar?</string>

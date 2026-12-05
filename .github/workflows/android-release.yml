@@ -1,8 +1,11 @@
 # Rilis Android OsuLink
 #
-# Alur ini disamakan dengan rilis desktop: buat tag `vX.Y.Z`, jalankan build
-# release bertanda tangan, lalu terbitkan GitHub Release berisi APK. Catatan
-# rilis dibuat otomatis dari pull request / kontributor (lihat .github/release.yml).
+# Hanya berjalan manual dari tab Actions (`workflow_dispatch`). Tidak ada build
+# otomatis dari commit/push/tag, supaya perubahan bisa diperiksa lebih dulu.
+#
+# Alur: isi versi, jalankan build release bertanda tangan, lalu terbitkan GitHub
+# Release berisi APK. Catatan rilis menggabungkan PR/kontributor dari
+# .github/release.yml dengan catatan commit yang diverifikasi bot.
 #
 # Secret yang dibutuhkan (Settings > Secrets and variables > Actions):
 #   ANDROID_KEYSTORE_BASE64  -> isi file keystore yang di-base64 satu baris
@@ -10,14 +13,10 @@
 #   SIGN_KEY_PASS            -> password key
 #   SIGN_STORE_PASS          -> password keystore
 #
-# Panduan lengkap ada di docs/ANDROID_RELEASE_CI.md.
+# Panduan lengkap ada di .github/ANDROID_RELEASE_CI.md.
 name: Android Release
 
 on:
-  push:
-    # Rilis hanya dari tag versi, mis. v0.2.0. Ini menyamakan alur dengan
-    # rilis desktop yang juga memakai tag versi.
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
@@ -66,22 +65,16 @@ jobs:
         run: chmod +x ./gradlew
 
       # Menentukan nama versi dan version code.
-      # Tag `v1.2.3` -> VERSION_NAME=1.2.3, VERSION_CODE=10203.
+      # Input `1.2.3` -> VERSION_NAME=1.2.3, VERSION_CODE=10203, tag v1.2.3.
       # Version code dibuat deterministik (bukan nomor run) supaya urutan
       # pembaruan di Play Store / sideload tetap benar.
       - name: Resolve version
         env:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_VERSION_CODE: ${{ inputs.version_code }}
-          REF_NAME: ${{ github.ref_name }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            RAW="${INPUT_VERSION#v}"
-          else
-            RAW="${REF_NAME#v}"
-          fi
+          RAW="${INPUT_VERSION#v}"
 
           if ! [[ "$RAW" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
             echo "::error::Versi '$RAW' tidak valid. Gunakan format X.Y atau X.Y.Z."
@@ -173,8 +166,57 @@ jobs:
             echo "APK_SHA_PATH=$OUT.sha256"
           } >> "$GITHUB_ENV"
 
-      # Catatan rilis otomatis: GitHub menyusunnya dari PR yang masuk sejak
-      # rilis terakhir. Kategori & pengecualian diatur di .github/release.yml.
+      # Catatan rilis: PR/kontributor dari .github/release.yml, lalu blok
+      # catatan commit yang bisa diganti saat workflow dijalankan ulang.
+      - name: Generate release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG="$RELEASE_TAG"
+          VERSION="$VERSION_NAME"
+
+          PREV_TAG="$(git describe --tags --abbrev=0 --exclude="$TAG" HEAD 2>/dev/null || true)"
+          PREV_ARGS=()
+          if [ -n "$PREV_TAG" ]; then
+            echo "Tag rilis sebelumnya: $PREV_TAG"
+            PREV_ARGS=(--previous-tag "$PREV_TAG")
+          fi
+
+          node scripts/release-notes.mjs generate \
+            --repo "$REPO" \
+            "${PREV_ARGS[@]}" \
+            --output commit-notes.md \
+            --hashes commit-hashes.txt
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Pertahankan teks manual yang diedit; hanya blok commit yang diganti.
+            gh release view "$TAG" --json body --jq .body > base-notes.md
+          else
+            PREV_TAG_ARGS=()
+            if [ -n "$PREV_TAG" ]; then
+              PREV_TAG_ARGS=(-f "previous_tag_name=$PREV_TAG")
+            fi
+            if ! gh api "repos/$REPO/releases/generate-notes" \
+              -f "tag_name=$TAG" \
+              -f "target_commitish=$TARGET_SHA" \
+              "${PREV_TAG_ARGS[@]}" \
+              --jq .body > base-notes.md; then
+              printf '## OsuLink Android %s\n' "$VERSION" > base-notes.md
+            fi
+          fi
+
+          node scripts/release-notes.mjs merge \
+            --base base-notes.md \
+            --block commit-notes.md \
+            --output release-notes.md
+          node scripts/release-notes.mjs verify \
+            --body release-notes.md \
+            --hashes commit-hashes.txt
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -190,20 +232,31 @@ jobs:
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            # Menjalankan ulang workflow untuk tag yang sama: perbarui asetnya,
-            # catatan rilis yang sudah ada tidak ditimpa.
+            # Menjalankan ulang untuk tag yang sama: perbarui aset dan blok
+            # catatan commit, tanpa menghapus teks manual di luar blok.
             gh release upload "$TAG" "$APK_PATH" "$APK_SHA_PATH" --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
           else
-            TARGET_ARGS=()
-            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-              TARGET_ARGS=(--target "$GITHUB_SHA")
-            fi
             gh release create "$TAG" "$APK_PATH" "$APK_SHA_PATH" \
               --title "$TITLE" \
-              --generate-notes \
-              "${TARGET_ARGS[@]}" \
+              --notes-file release-notes.md \
+              --target "$GITHUB_SHA" \
               $PRERELEASE_FLAG
           fi
+
+      - name: Verify commit notes by github-actions[bot]
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json body --jq .body > published-notes.md
+          node scripts/release-notes.mjs verify \
+            --body published-notes.md \
+            --hashes commit-hashes.txt
+          {
+            echo ""
+            echo "- Catatan commit diverifikasi oleh \`github-actions[bot]\`: $(wc -l < commit-hashes.txt | tr -d ' ') commit."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summary
         run: |

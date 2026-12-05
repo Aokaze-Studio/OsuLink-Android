@@ -7,9 +7,10 @@ supaya bisa diatur lewat Secrets tanpa menyimpan keystore.
 
 | File | Fungsi |
 | --- | --- |
-| `.github/workflows/android.yml` | CI: build debug APK pada setiap push/PR. Tidak menandatangani dan tidak membuat release. |
-| `.github/workflows/android-release.yml` | Rilis: build APK release bertanda tangan lalu menerbitkan GitHub Release. |
-| `.github/release.yml` | Kategori catatan rilis otomatis dari pull request kontributor. |
+| `.github/workflows/android.yml` | CI manual: build debug APK saat dijalankan dari tab Actions. Tidak menandatangani dan tidak membuat release. |
+| `.github/workflows/android-release.yml` | Rilis manual: build APK release bertanda tangan lalu menerbitkan GitHub Release. |
+| `.github/release.yml` | Kategori catatan rilis dari pull request/kontributor. |
+| `scripts/release-notes.mjs` | Membuat, menggabungkan, dan memverifikasi blok catatan commit. |
 | `app/build.gradle.kts` | Membaca `SIGN_KEY`, `SIGN_ALIAS`, `SIGN_KEY_PASS`, `SIGN_STORE_PASS` dari environment. |
 
 ## Secret yang wajib diisi
@@ -45,12 +46,13 @@ pernah masuk repo.
 
 ## Cara merilis
 
-Alur ini disamakan dengan rilis desktop: rilis selalu dari tag versi.
+Tidak ada build otomatis dari commit, push, PR, atau tag. Rilis hanya berjalan
+saat Anda menekan tombol run.
 
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
+1. Buka **Actions → Android Release → Run workflow**.
+2. Pilih branch/commit, lalu isi versi tanpa awalan `v` (mis. `0.2.0`).
+3. Isi `version_code` hanya kalau ingin menimpa perhitungan otomatis.
+4. Klik **Run workflow**.
 
 Workflow akan:
 
@@ -59,12 +61,11 @@ Workflow akan:
 3. Menjalankan `./gradlew :app:assembleRelease` dengan signing dari environment.
 4. Memverifikasi tanda tangan memakai `apksigner verify --print-certs`.
 5. Mengunggah `OsuLink-0.2.0-10200.apk` + `.sha256` ke GitHub Release
-   `v0.2.0`, dengan catatan rilis otomatis.
+   `v0.2.0`.
+6. Menulis catatan PR/kontributor dan blok catatan commit, lalu memverifikasi
+   blok itu lewat `github-actions[bot]`.
 
-Rilis juga bisa dijalankan manual dari tab **Actions → Android Release → Run
-workflow** dengan mengisi versi (mis. `0.2.0`). Tag akan dibuat otomatis pada
-commit yang dipilih. Isi `version_code` hanya kalau ingin menimpa perhitungan
-otomatis.
+Tag `v0.2.0` dibuat otomatis pada commit yang dipilih saat workflow berjalan.
 
 ### Aturan version code
 
@@ -75,11 +76,23 @@ tidak salah urutan. Kalau perlu melompati angka, isi manual lewat input
 `version_code` pada workflow_dispatch, atau ubah `APP_VERSION_CODE` di
 `gradle.properties` untuk build lokal.
 
-## Catatan rilis otomatis (PR kontributor)
+## Catatan rilis: PR, commit, dan verifikasi bot
 
-`gh release create --generate-notes` mengambil judul pull request yang sudah
-merge sejak rilis terakhir. Judul PR otomatis menjadi baris changelog, lengkap
-dengan nama kontributor. Atur pengelompokannya lewat `.github/release.yml`:
+Workflow menggabungkan dua bagian:
+
+1. **Catatan PR/kontributor** dari endpoint `releases/generate-notes` GitHub,
+   dikelompokkan lewat `.github/release.yml`.
+2. **Blok Catatan Commit** dari `scripts/release-notes.mjs`, berisi hash pendek,
+   judul commit, penulis, tanggal, dan tautan ke commit. Rentangnya adalah
+   commit sejak tag rilis sebelumnya.
+
+Blok commit memakai penanda HTML. Saat workflow dijalankan ulang, hanya blok itu
+yang diganti; teks manual di luar blok tetap. Setelah release diterbitkan,
+langkah verifikasi membaca body release dan memastikan setiap hash commit ada.
+Kalau ada yang hilang, workflow gagal. Baris verifikasi ditulis oleh
+`github-actions[bot]`.
+
+Atur pengelompokan PR lewat `.github/release.yml`:
 
 - Beri label `feature`, `enhancement`, `bug`, `ui`, `docs`, dan seterusnya
   pada PR.
@@ -115,4 +128,4 @@ tetapi APK-nya **unsigned** (tidak bisa dipasang sampai ditandatangani ulang).
 - **`SigningConfig "release" is missing`** → salah satu dari empat environment
   variable kosong. Workflow release sudah mengecek ini lebih dulu.
 - **Release sudah ada** → workflow mengunggah ulang aset dengan `--clobber`
-  tanpa menimpa catatan rilis yang sudah diedit manual.
+  dan memperbarui blok Catatan Commit. Teks manual di luar blok tetap.
